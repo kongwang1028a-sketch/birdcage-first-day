@@ -346,28 +346,15 @@ function rndB(){return 1.6+Math.random()*3.4}
    ============================================================ */
 const SK='#ffe6d6',U={top:'#fbfaf8',collar:'#2b3563',stripe:'#ffffff',cuff:'#2b3563',skirt:'#2f3a6b',skirtD:'#232b52',shoe:'#6b3f2c',skin:SK};
 const LOOK={
- // 凜「夜之鳥籠」：黑與酒紅的哥德學院風（原創）
- rin:{...U,h:1,pose:'hip',hair:'#33334a',hairD:'#1e1e30',hairX:'#12121f',brow:'#2a2a3c',lash:'#1b1622',slant:.12,skin:'#ffeee6',eye:['#4a0c1e','#9c2038','#e8606a','#ffb9ae'],leg:'#221f2b',shoe:'#1d1a24',
-  top:'#f7f0ea',cuff:'#231d2b',stripe:'#a8293f',scarf:null,skirt:'#2a2433',skirtD:'#17131f',skLine:'#a8293f',skLen:2.35,hem:'#4a1a2a',hem2:'#a8293f',
-  outer:{c:'#2a2433',trim:'#a8293f',len:6.2,off:.06,close:1,vest:1},
-  stand:{c:'#f7f0ea',edge:'#e9dcd6',jabot:'#fffaf5',frill:'#a8293f',lace:'#d9566a',pin:'cage'},boots:{c:'#241f2c',trim:'#a8293f',lace:'#d8d3e0'},
+ rin:{...U,h:1,pose:'hip',hair:'#33334a',hairD:'#1e1e30',hairX:'#12121f',brow:'#2a2a3c',lash:'#1b1622',slant:.16,eye:['#5a0f22','#b3263d','#ff7d6e','#ffc2a0'],scarf:'#d5303e',leg:'#2a2938',
   style:h=>{h.crown();h.backCap(100);h.BANGS.side();h.sides(88,1.13,0);h.sideLong(7.35,.17);h.backLong(5.3,1);
-   // 天鵝絨髮帶與側邊大蝴蝶結、銀鑰匙
-   h.add(h.sweep(t=>{const a=(t-.5)*Math.PI*1.12;return h.V(1.225*Math.sin(a),5.45+1.31*Math.cos(a),.16+.1*Math.cos(a))},t=>{const a=(t-.5)*Math.PI*1.12;return h.V(Math.sin(a),Math.cos(a),0)},()=>[.13,.035,3],44,8),{c:'#a8293f',w:'head',h:true});
-   const p=h.W(76,50,1.3);h.bow([p.x+.05,p.y+.05,p.z],.72,'#a8293f','head',[0,1.2,.15],false,1.2);
-   h.add(h.xf(h.sell(.09,.09,.04),{t:[p.x+.16,p.y-.02,p.z+.12]}),{c:'#e6e8f2',m:'metal',w:'head',ol:.6});h.add(h.xf(h.sell(.025,.2,.025,3,3),{t:[p.x+.17,p.y-.28,p.z+.12]}),{c:'#e6e8f2',m:'metal',w:'head',ol:.5});h.add(h.xf(h.sell(.03,.03,.07,3,3),{t:[p.x+.17,p.y-.42,p.z+.17]}),{c:'#e6e8f2',m:'metal',w:'head',ol:.5})}},
- // 澪「雪之羽」：象牙白、冰藍與深海藍，和凜成對（原創）
- mio:{...U,h:.955,pose:'clasp',hair:'#f6f7ff',hairD:'#ccd3ee',hairX:'#a3add4',brow:'#a9b0cf',lash:'#4a4a68',slant:-.12,eye:['#1c3a78','#4a8ddb','#a5e2ff','#e8fbff'],scarf:null,leg:'#f4f6fb',shoe:'#e9edf6',
-  top:'#fdfcfa',skirt:'#34456f',skirtD:'#22304f',bod:'#34456f',skLine:'#cfe3f8',skLen:2.6,hem:'#dfeaf8',hem2:'#ffffff',
-  outer:{c:'#c3daf3',trim:'#f4f9ff',len:6.05,off:.1,gap:.5,wide:1.34},sleeve:3.1,cuff:null,
-  stand:{c:'#fdfcfa',edge:'#cfe3f8',jabot:'#ffffff',frill:'#ffffff',pin:'star'},boots:{c:'#eef2f9',trim:'#8fb6e6',lace:'#8fb6e6'},
+   const p=h.W(82,58,1.26);h.bow([p.x+.05,p.y+.05,p.z],.62,'#d5303e','head',[0,1.25,.15],false,1.3)}},
+ mio:{...U,h:.955,pose:'clasp',hair:'#f6f7ff',hairD:'#ccd3ee',hairX:'#a3add4',brow:'#a9b0cf',lash:'#4a4a68',slant:-.12,eye:['#1c3a78','#4a8ddb','#a5e2ff','#e8fbff'],scarf:'#6f9fd8',leg:SK,legSkin:1,sockY:2.75,sock:'#ffffff',skLen:3.6,
+  outer:{c:'#b9d3f0',trim:'#e9f3fd',len:5.55,off:.1,gap:.36,wide:1.3},sleeve:3.12,cuff:null,
   style:h=>{h.crown();for(let i=0;i<9;i++){const k=i-4;h.lock(180+k*17,20,180+k*23,[118,124,120,126,121,125,119,124,118][i],1.13,.3,{bul:.14,th:.15,cur:k%2?4:-4,fl:-.04,tone:.05})}
    for(let i=0;i<7;i++){const k=i-3;h.lock(180+k*18,60,180+k*24,133,1.0,.3,{tone:.6,bul:.05})}
    h.BANGS.soft();for(const s of [1,-1]){h.lock(s*62,22,s*66,117,1.1,.19,{bul:.12,th:.12,cur:s*5,fl:-.03});h.lock(s*80,20,s*88,120,1.13,.27,{bul:.13,th:.14,fl:-.02,tone:.05});h.lock(s*103,18,s*110,121,1.14,.3,{bul:.13,th:.15,tone:.08})}
    h.tuft([[.03,6.52,-.1],[.1,6.76,-.06],[-.06,6.92,0],[-.3,6.88,.06]],.09);
-   // 細蕾絲髮箍與摺紙星星墜飾
-   h.add(h.sweep(t=>{const a=(t-.5)*Math.PI*1.04;return h.V(1.215*Math.sin(a),5.45+1.32*Math.cos(a)+.018*Math.cos(t*90),.1+.1*Math.cos(a))},t=>{const a=(t-.5)*Math.PI*1.04;return h.V(Math.sin(a),Math.cos(a),0)},t=>[.075+.025*Math.cos(t*90),.03,2.6],90,8),{c:'#8fb6e6',w:'head',h:true,ol:.7});
-   {const q=h.W(-78,56,1.28);h.bow([q.x-.04,q.y,q.z],.5,'#8fb6e6','head',[0,-1.2,-.1],false,1.1);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;h.add(h.xf(h.sell(.04,.12,.035,2,1.3),{t:[q.x-.14,q.y-.5+Math.cos(a)*.08,q.z+.08+Math.sin(a)*.08],r:[a,0,0]}),{c:'#fff3c4',w:'head',ol:.5})}}
    const p=h.hp(.95,1.02,1.2);for(let i=0;i<3;i++)h.add(h.xf(h.sell(.2,.03,.03),{t:[p.x,p.y,p.z+.02],r:[.1,.85,i*Math.PI/3]}),{c:'#7fb4ee',w:'head',h:true,ol:.7})}},
  akane:{...U,h:1.02,pose:'head',hair:'#e2553a',hairD:'#b5362c',hairX:'#872322',brow:'#a13a28',lash:'#4a1c18',slant:.14,eye:['#5c2f0a','#d98a1c','#ffdc6a','#fff2b8'],leg:SK,legSkin:1,sockY:1.35,sock:'#ffffff',sockT:'#e14b3c',skLen:3.95,shoe:'#f2f2f4',skin:'#fbd9c0',capLow:98,
   outer:{c:'#d8423c',trim:'#ffffff',len:6.15,off:.09,gap:.5,wide:1.12},sleeve:1.5,cuff:null,
