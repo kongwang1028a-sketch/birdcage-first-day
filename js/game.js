@@ -186,8 +186,11 @@ let tab='n';function notes(t){tab=t||tab;dot(0);const T=[['n','線索'],['p','�
 $('bNote').onclick=()=>notes();
 function showLog(){book('對話紀錄','<div class="lg">'+log.map(([w,t])=>`<p>${w?`<b>${esc(w)}</b>`:''}${esc(t)}</p>`).join('')+'</div>');$('bkB').scrollTop=1e6}
 const CHN=['序章　開學日','第一章　七名囚犯','第二章　罪狀','終章　門'];const lab=s=>s?`${CHN[s.ch]}<br><span class="hint">${new Date(s.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>`:'空白';
-function menu(){book('選單',`<div class="sl"><span>聲音</span><button id="mS">${Sfx.on?'開':'關'}</button></div>`+[1,2,3].map(i=>{const s=ls.get('-s'+i);return`<div class="sl"><span><b>存檔 ${i}</b><br>${lab(s)}</span><button data-s="${i}">儲存</button><button data-l="${i}" ${s?'':'disabled style="opacity:.4"'}>讀取</button></div>`}).join('')+'<p class="hint" style="margin-top:14px">進度會自動保存在這個瀏覽器。點地板移動，拖曳旋轉視角，雙指或滾輪縮放。電腦也可以用 WASD 移動、E 鍵互動。</p><div class="rw"><button class="bt g" id="mE">結局收藏</button><button class="bt" id="mT">回標題畫面</button></div>');
-  $('mS').onclick=()=>{Sfx.set(!Sfx.on);ls.set('-snd',Sfx.on);menu()};$('mE').onclick=ends;$('mT').onclick=()=>{save();$('bk').hidden=true;title()};
+const sw=(id,t,v)=>`<div class="sl"><span id="${id}T">${t}</span><button class="sw" id="${id}" role="switch" aria-checked="${v}" aria-labelledby="${id}T"><i></i><b>${v?'開':'關'}</b></button></div>`,soundRows=()=>sw('mM','音樂',Sfx.music)+sw('mS','音效',Sfx.sfx);
+function wireSound(){const f=(id,get,set)=>$(id).onclick=()=>{set(!get());const b=$(id),v=get();b.setAttribute('aria-checked',v);b.lastChild.textContent=v?'開':'關';ls.set('-snd2',{music:Sfx.music,sfx:Sfx.sfx});Sfx.play('tap')};f('mM',()=>Sfx.music,v=>Sfx.setMusic(v));f('mS',()=>Sfx.sfx,v=>Sfx.setSfx(v))}
+function settings(){book('設定',soundRows());wireSound()}$('tSet').onclick=settings;
+function menu(){book('選單',soundRows()+[1,2,3].map(i=>{const s=ls.get('-s'+i);return`<div class="sl"><span><b>存檔 ${i}</b><br>${lab(s)}</span><button data-s="${i}">儲存</button><button data-l="${i}" ${s?'':'disabled style="opacity:.4"'}>讀取</button></div>`}).join('')+'<p class="hint" style="margin-top:14px">進度會自動保存在這個瀏覽器。點地板移動，拖曳旋轉視角，雙指或滾輪縮放。電腦也可以用 WASD 移動、E 鍵互動。</p><div class="rw"><button class="bt g" id="mE">結局收藏</button><button class="bt" id="mT">回標題畫面</button></div>');
+  wireSound();$('mE').onclick=ends;$('mT').onclick=()=>{save();$('bk').hidden=true;title()};
   $('bkB').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ls.set('-s'+b.dataset.s,snap())?toast('已儲存'):toast('這個瀏覽器無法儲存');menu()});$('bkB').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const s=ls.get('-s'+b.dataset.l);if(s){$('bk').hidden=true;load(s)}})}
 $('bSet').onclick=menu;
 function ends(){const g=ls.get('-end')||{};book('結局收藏','<p class="hint">'+Object.keys(g).length+' / '+Object.keys(ENDINGS).length+'</p><div class="en">'+Object.entries(ENDINGS).map(([k,e])=>g[k]?`<div class="got"><b>${e[0]}</b><span>${e[1]}</span></div>`:'<div><b>？？？</b><span>還沒有走到的結尾</span></div>').join('')+'</div>')}
@@ -225,7 +228,7 @@ function draw(){ren.setClearColor(0x121a30,1);ren.clear();fl.visible=tMode;if(tM
 let last=0,stop=false,ut=0;function loop(n){requestAnimationFrame(loop);if(stop)return;const dt=Math.min(.05,(n-last)/1000||.016);last=n;step(dt);tags.hidden=tMode;if(!tMode)ui();draw()}
 async function boot(){const ids=Object.keys(NAME);resize();for(let i=0;i<ids.length;i++){$('tMsg').textContent=`正在喚醒七名少女… ${i+1} / 7`;await new Promise(r=>setTimeout(r,16));Chars.build(ids[i])}
   $('tMsg').textContent='正在搭建鳥籠…';await new Promise(r=>setTimeout(r,16));World.init(scene);scene.add(ring);P=actor('rin',2,17);for(const i of NPCS){actor(i,4,17);A[i].on=i==='mio'}
-  if(ls.get('-snd')===false)Sfx.set(false);title();$('tMsg').textContent='七名少女，三枚徽章，和一段誰都不肯說的過去。';$('tNew').disabled=$('tEnd').disabled=false;
+  {const q=ls.get('-snd2')||(ls.get('-snd')===false?{music:false,sfx:false}:{});if(q.music===false)Sfx.setMusic(false);if(q.sfx===false)Sfx.setSfx(false)}title();$('tMsg').textContent='七名少女，三枚徽章，和一段誰都不肯說的過去。';$('tNew').disabled=$('tEnd').disabled=$('tSet').disabled=false;
   const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot){hot.snapshot(()=>({s:playing?(busy?ls.get('-auto'):snap()):null}));hot.ready&&hot.ready(d=>{if(d&&d.s)load(d.s)})}
   setInterval(save,15000);requestAnimationFrame(loop)}
 boot();
