@@ -216,8 +216,8 @@ function wireSound(re){$('bkB').querySelectorAll('[data-lg]').forEach(b=>b.oncli
 function settings(){book(t('設定'),soundRows());wireSound(settings)}$('tSet').onclick=settings;
 function menu(){book(t('設定'),soundRows()+`<p class="hint" style="margin-top:14px">${t('點地板移動，拖曳旋轉視角，雙指或滾輪縮放。電腦也可以用 WASD 移動、E 鍵互動。')}</p><div class="rw"><button class="bt g" id="mE">${t('結局收藏')}</button><button class="bt" id="mT">${t('回標題畫面')}</button></div>`);
   wireSound(menu);$('mE').onclick=ends;$('mT').onclick=()=>{save();$('bk').hidden=true;title()}}
-/* 存檔：100 格，每頁 20 格。點一格就存或讀；會蓋掉東西的動作要再點一次確認 */
-const SLOTS=100,PER=20;let svPage=0,svMode='s';
+/* 存檔：100 格，每頁 10 格。點一格就存或讀；會蓋掉東西的動作要再點一次確認 */
+const SLOTS=100,PER=10;let svPage=0,svMode='s';
 const playT=s=>{const m=Math.floor((s.t||0)/60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 function saves(mode){if(mode)svMode=mode;if(!playing)svMode='l';let arm=null;const pages=Math.ceil(SLOTS/PER);
   const card=n=>{const s=ls.get('-s'+n);return`<div class="sv${s?'':' em'}" data-n="${n}"><button class="go" ${!s&&svMode==='l'?'disabled':''}><b class="no">${n}</b><span class="in">${s?lab(s)+`<small>${t(World.ROOMS[World.roomAt(...s.pos)].n)}　${t('遊玩')} ${playT(s)}</small>`:t('空白')}</span></button>${s?`<button class="rm" aria-label="${t('刪除')} ${n}">${t('刪除')}</button>`:''}</div>`};
