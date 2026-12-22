@@ -50,7 +50,7 @@ const SPOT={
  ruri:[[14,13,FS],[14,18,E],[31,21,Wt],[20,10,Wt],[9,10,FS,[8.8,9.66]],[16,18,Wt,[16.7,18.4]]],
  yoruko:[[21,18,E],[16,10,FS],[33,12,Wt],[32,17,FS],[20,18,E,[19.35,18.6]],[27,10,FS,[27,9.66]]]};
 const FIN={akane:[7,10,Wt],tsumugi:[8,13,Wt],reina:[10,10,Wt],ruri:[10,13,Wt],yoruko:[3,11,E]};
-const go=(a,x,z,near=0)=>{if(a.seat){a.seat=null}const p=World.path(a.x,a.z,x,z,near);a.path=p;a.goal=[x,z];return p};
+const go=(a,x,z,near=0)=>{if(a.seat){a.seat=null}const p=World.path(a.x,a.z,x,z,near);a.path=p.length?p:null;a.goal=[x,z];return p};
 const turn=(a,x,z)=>{a.tr=Math.atan2(x-a.x,z-a.z)};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const mioTier=()=>{const m=S.v.mio;return m<20?0:m<40?1:m<60?2:3};
@@ -144,7 +144,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(active()&&(e.key==
 const v3=new THREE.Vector3(),proj=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x*.5+.5)*VW,(-v3.y*.5+.5)*VH,v3.z]};
 const visObj=id=>{const o=World.OBJ[id],r=World.roomAt(o.s[0],o.s[1]);return r===World.roomAt(P.x,P.z)&&!!pickScene('obj',id)};
 function click(mx,my){let best=null,bd=46;for(const id of NPCS){const a=A[id];if(!a.on)continue;const p=proj(a.c.g.position.x,.8,a.c.g.position.z);if(p[2]>1)continue;const d=Math.hypot(p[0]-mx,(p[1]-my)*.62);if(d<bd){bd=d;best=['n',id]}}
-  for(const id in World.OBJ){if(!visObj(id))continue;const o=World.OBJ[id],p=proj(o.x,o.y*.75,o.z),d=Math.hypot(p[0]-mx,(p[1]-my)*.8);if(d<bd-4&&d<40){bd=d;best=['o',id]}}
+  for(const id in World.OBJ){if(!visObj(id))continue;const o=World.OBJ[id],p=proj(o.x,o.y,o.z),q=proj(o.x,o.y*.4,o.z),k=clamp((my-p[1])/((q[1]-p[1])||1),0,1),d=Math.max(0,Math.hypot(p[0]+(q[0]-p[0])*k-mx,p[1]+(q[1]-p[1])*k-my)-8);if(d<bd-4&&d<40){bd=d;best=['o',id]}}
   if(best){P.want=best;if(best[0]==='o'){const o=World.OBJ[best[1]];go(P,...o.s)}else goNPC(best[1]);Sfx.play('tap');return}
   const r=new THREE.Raycaster();r.setFromCamera({x:mx/VW*2-1,y:-(my/VH)*2+1},cam);const o=r.ray.origin,d=r.ray.direction,t=-o.y/d.y;if(t<0)return;const x=o.x+d.x*t,z=o.z+d.z*t;P.want=null;if(x<-1||z<-1||x>World.W||z>World.H)return;const q=go(P,x,z);if(q.length)mark(q[q.length-1])}
 function goNPC(id){const a=A[id],t=a.c.g.position;a.pause=6;go(P,a.x,a.z,1.35)}
@@ -156,9 +156,9 @@ function stepP(dt){let kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?
 /* ===== 標示、按鈕 ===== */
 const tags=$('tags'),mk={},nm={},ey={};let near=null;const SVGE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><path d="M2 12c3-5 6.300-7 10-7s7 2 10 7c-3 5-6.300 7-10 7S5 17 2 12z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/></svg>';
 const put=(el,p,dy=0)=>{el.style.transform=`translate(${p[0].toFixed(1)}px,${(p[1]+dy).toFixed(1)}px)`};
-function ui(){const show=active();let nb=1.95,nx=null;
-  for(const id in World.OBJ){const o=World.OBJ[id];let e=mk[id];const vis=show&&visObj(id);if(!vis){if(e)e.hidden=true;continue}if(!e){e=mk[id]=document.createElement('div');e.className='mk';e.innerHTML=`<i></i><b>${esc(o.n)}</b>`;tags.append(e)}const d=Math.hypot(P.x-o.s[0],P.z-o.s[1]),p=proj(o.x,o.y,o.z);e.hidden=d>9||p[0]<-20||p[0]>VW+20;e.classList.toggle('far',d>3);e.lastChild.hidden=d>2;put(e,p);if(d<nb){nb=d;nx=['o',id]}}
-  for(const id of NPCS){const a=A[id];let e=nm[id];if(!e){e=nm[id]=document.createElement('div');e.className='nm';tags.append(e)}const d=dist(a,P);e.hidden=!show||!a.on||d>6.5;if(!e.hidden){e.textContent=NAME[id];const g=a.c.g.position,p=proj(g.x,a.seat?1.62:1.98,g.z);e.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}if(show&&a.on&&d<nb-.15){nb=d;nx=['n',id]}
+function ui(){const show=active();let nb=9,nx=null;
+  for(const id in World.OBJ){const o=World.OBJ[id];let e=mk[id];const vis=show&&visObj(id);if(!vis){if(e)e.hidden=true;continue}if(!e){e=mk[id]=document.createElement('div');e.className='mk';e.innerHTML=`<i></i><b>${esc(o.n)}</b>`;tags.append(e)}const d=Math.hypot(P.x-o.s[0],P.z-o.s[1]),p=proj(o.x,o.y,o.z);e.hidden=d>9||p[0]<-20||p[0]>VW+20;e.classList.toggle('far',d>3);e.lastChild.hidden=d>2;put(e,p);const w=d+.3*Math.hypot(P.x-o.x,P.z-o.z);if(d<1.95&&w<nb){nb=w;nx=['o',id]}}
+  for(const id of NPCS){const a=A[id];let e=nm[id];if(!e){e=nm[id]=document.createElement('div');e.className='nm';tags.append(e)}const d=dist(a,P);e.hidden=!show||!a.on||d>6.5;if(!e.hidden){e.textContent=NAME[id];const g=a.c.g.position,p=proj(g.x,a.seat?1.62:1.98,g.z);e.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}if(show&&a.on&&d<1.8&&d+.3<nb){nb=d+.3;nx=['n',id]}
     if(a.say){const g=a.c.g.position,p=proj(g.x,2.2,g.z);a.say.style.transform=`translate(${clamp(p[0],110,VW-110)}px,${clamp(p[1],130,VH)}px) translate(-50%,-100%)`;a.say.hidden=!show||p[1]<-40||p[1]>VH+40;if(performance.now()>a.sayT){a.say.remove();a.say=null}}}
   for(const o of obsAct){let e=ey[o.sc.id];if(!e){e=ey[o.sc.id]=document.createElement('button');e.className='eye';e.innerHTML=SVGE+'遠遠觀察';e.onclick=()=>{if(active()){const o2=o;P.path=null;run(o2.sc.id,{look:true,cam:o2.ids.map(i=>A[i])})}};tags.append(e)}
     const rd=o.ids.every((id,k)=>Math.hypot(A[id].x-o.sp[k][0],A[id].z-o.sp[k][1])<.7),m=o.ids.map(i=>A[i]),x=m.reduce((s,a)=>s+a.x,0)/m.length,z=m.reduce((s,a)=>s+a.z,0)/m.length,d=Math.hypot(P.x-x,P.z-z),p=proj(x,2.35,z);e.hidden=!(show&&rd&&d<10&&d>2.5&&World.los(P.x,P.z,m[0].x,m[0].z));if(!e.hidden)e.style.transform=`translate(${clamp(p[0],72,VW-72)}px,${clamp(p[1],120,VH-160)}px) translate(-50%,-100%)`;if(show&&rd&&d<2.2&&!o.shy){o.shy=1;bubble(m[0],m.length>1?'……（她們停下了話題）':'……！')}if(d>4)o.shy=0}
