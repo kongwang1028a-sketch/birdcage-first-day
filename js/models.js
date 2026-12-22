@@ -222,6 +222,8 @@ const EXPR={ // eye:開合 1=正常；lid:上眼瞼下壓；brow:[內側高,外�
   normal:{},smile:{mouth:'smile',brow:[.02,.02]},happy:{eye:'arc',mouth:'grin',brow:[.05,.03],blush:.5},sad:{lid:.05,brow:[.1,-.06],mouth:'frown',look:-.03},
   angry:{lid:.045,brow:[-.11,.07],mouth:'tight'},shout:{brow:[-.1,.09],mouth:'shout'},surprise:{big:1,brow:[.1,.09],mouth:'o'},shy:{blush:1,lid:.03,brow:[.07,-.03],mouth:'wave',lookx:.05,look:-.03},
   cold:{lid:.075,brow:[-.03,.0],mouth:'flat'},think:{lid:.03,brow:[-.04,.05],mouth:'flat',lookx:-.06,look:.03},cry:{lid:.04,brow:[.12,-.06],mouth:'wave',tear:1,blush:.6},blink:{eye:'shut'},smirk:{lid:.05,brow:[-.02,.06],mouth:'smirk'}};
+/* 眼睛大小：[寬, 高]，1 為基準，改這裡就會套用到所有角色 */
+const EYE=[.96,.9];
 const texC=new Map();
 function faceTex(id,ex,talk){const key=id+ex+(talk?'+':'');let t=texC.get(key);if(t){texC.delete(key);texC.set(key,t);return t}
   const K=LOOK[id],E=EXPR[ex]||{},S=640,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');g.scale(S/1024,S/1024);
@@ -232,7 +234,7 @@ function faceTex(id,ex,talk){const key=id+ex+(talk?'+':'');let t=texC.get(key);i
   const lash=K.lash,sl=K.slant||0,L=E.lid||0,bg=E.big?.03:0;
   for(const s of [-1,1]){
     const TY=(x,y)=>y+(x-.4)*sl,bz=(pts,c)=>P(pts.map(a=>a.map((v,i)=>i%2?TY(a[i-1],v):v*s)),c);
-    g.save();g.translate(X(.395*s),Y(5.0));g.scale(1.13,1.12);g.translate(-X(.395*s),-Y(5.0));
+    g.save();g.translate(X(.385*s),Y(4.99));g.scale(EYE[0],EYE[1]);g.translate(-X(.395*s),-Y(5.0));
     if(E.eye){g.strokeStyle=lash;g.lineWidth=17;if(E.eye==='arc')bz([[.19,4.93],[.27,5.13,.5,5.13,.6,4.95]]);else bz([[.19,4.98],[.28,4.86,.5,4.86,.6,4.98]]);g.stroke();g.lineWidth=8;E.eye==='arc'?bz([[.58,4.98],[.65,4.95]]):bz([[.58,4.95],[.66,4.97]]);g.stroke()}
     else{const tp=5.31-L+bg,bt=4.74-bg*.5,cx=.395;
       g.save();bz([[.185,5.03],[.19,tp-.08,.29,tp,.4,tp],[.53,tp,.61,tp-.1,.602,5.03],[.595,4.85,.52,bt,.395,bt],[.27,bt,.19,4.86,.185,5.03]],true);g.fillStyle='#fffefc';g.fill();g.clip();
