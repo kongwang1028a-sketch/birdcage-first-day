@@ -23,7 +23,7 @@ const SC={},LIST=[];
 /* ===== 狀態 ===== */
 let S;const fresh=()=>({ch:0,v:{mio:10,akane:10,tsumugi:10,reina:10,ruri:10,yoruko:8},alert:0,f:{},it:[],tr:[],seen:{},notes:[],doors:{},pos:[2.6,17.4],npc:{mio:[4,17]},follow:true,t:0});
 S=fresh();
-const KEY='birdcage-first-day-v1',ls={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){return false}}};
+const KEY='birdcage-first-day-v1',ls={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(KEY+k)}catch(e){}}};
 const val=n=>{if(n==='ch')return S.ch;if(n==='alert')return S.alert;if(n==='truth')return S.tr.length;if(n in S.v)return S.v[n];if(n==='with')return withMio()?1:0;if(n.startsWith('item_'))return S.it.includes(n.slice(5))?1:0;if(n.startsWith('seen_'))return S.seen[n.slice(5)]?1:0;if(n.startsWith('room_'))return World.roomAt(P.x,P.z)===n.slice(5)?1:0;return S.f[n]?1:0};
 function test(c){if(!c)return true;const T=c.match(/[()&|!]|>=|<=|==|[<>]|\w+/g);let i=0;const or=()=>{let a=and();while(T[i]==='|'){i++;const b=and();a=a||b}return a},and=()=>{let a=un();while(T[i]==='&'){i++;const b=un();a=a&&b}return a},
   un=()=>{if(T[i]==='!'){i++;return !un()}if(T[i]==='('){i++;const a=or();i++;return a}const l=T[i++],L=/^\d+$/.test(l)?+l:val(l);if(/^([<>]=?|==)$/.test(T[i]||'')){const o=T[i++],r=T[i++],R=/^\d+$/.test(r)?+r:val(r);return o==='>='?L>=R:o==='<='?L<=R:o==='=='?L===R:o==='>'?L>R:L<R}return !!L};return or()}
@@ -214,9 +214,20 @@ const sw=(id,q,v)=>`<div class="sl"><span id="${id}T">${t(q)}</span><button clas
 function setLang(l){ls.set('-lang',l);applyLang(l);for(const k in mk){mk[k].remove();delete mk[k]}for(const k in ey){ey[k].remove();delete ey[k]}for(const i in A)if(A[i].say){A[i].say.remove();A[i].say=null}}
 function wireSound(re){$('bkB').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lg);Sfx.play('tap');re()});const f=(id,get,set)=>$(id).onclick=()=>{set(!get());const b=$(id),v=get();b.setAttribute('aria-checked',v);b.lastChild.textContent=t(v?'開':'關');ls.set('-snd2',{music:Sfx.music,sfx:Sfx.sfx});Sfx.play('tap')};f('mM',()=>Sfx.music,v=>Sfx.setMusic(v));f('mS',()=>Sfx.sfx,v=>Sfx.setSfx(v))}
 function settings(){book(t('設定'),soundRows());wireSound(settings)}$('tSet').onclick=settings;
-function menu(){book(t('選單'),soundRows()+[1,2,3].map(i=>{const s=ls.get('-s'+i);return`<div class="sl"><span><b>${t('存檔')} ${i}</b><br>${lab(s)}</span><button data-s="${i}">${t('儲存')}</button><button data-l="${i}" ${s?'':'disabled style="opacity:.4"'}>${t('讀取')}</button></div>`}).join('')+`<p class="hint" style="margin-top:14px">${t('進度會自動保存在這個瀏覽器。點地板移動，拖曳旋轉視角，雙指或滾輪縮放。電腦也可以用 WASD 移動、E 鍵互動。')}</p><div class="rw"><button class="bt g" id="mE">${t('結局收藏')}</button><button class="bt" id="mT">${t('回標題畫面')}</button></div>`);
-  wireSound(menu);$('mE').onclick=ends;$('mT').onclick=()=>{save();$('bk').hidden=true;title()};
-  $('bkB').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ls.set('-s'+b.dataset.s,snap())?toast(t('已儲存')):toast(t('這個瀏覽器無法儲存'));menu()});$('bkB').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const s=ls.get('-s'+b.dataset.l);if(s){$('bk').hidden=true;load(s)}})}
+function menu(){book(t('設定'),soundRows()+`<p class="hint" style="margin-top:14px">${t('點地板移動，拖曳旋轉視角，雙指或滾輪縮放。電腦也可以用 WASD 移動、E 鍵互動。')}</p><div class="rw"><button class="bt g" id="mE">${t('結局收藏')}</button><button class="bt" id="mT">${t('回標題畫面')}</button></div>`);
+  wireSound(menu);$('mE').onclick=ends;$('mT').onclick=()=>{save();$('bk').hidden=true;title()}}
+/* 存檔：100 格，每頁 20 格。點一格就存或讀；會蓋掉東西的動作要再點一次確認 */
+const SLOTS=100,PER=20;let svPage=0,svMode='s';
+const playT=s=>{const m=Math.floor((s.t||0)/60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+function saves(mode){if(mode)svMode=mode;if(!playing)svMode='l';let arm=null;const pages=Math.ceil(SLOTS/PER);
+  const card=n=>{const s=ls.get('-s'+n);return`<div class="sv${s?'':' em'}" data-n="${n}"><button class="go" ${!s&&svMode==='l'?'disabled':''}><b class="no">${n}</b><span class="in">${s?lab(s)+`<small>${t(World.ROOMS[World.roomAt(...s.pos)].n)}　${t('遊玩')} ${playT(s)}</small>`:t('空白')}</span></button>${s?`<button class="rm" aria-label="${t('刪除')} ${n}">${t('刪除')}</button>`:''}</div>`};
+  book(t(playing?'存檔與讀檔':'讀取存檔'),(playing?`<div class="svm"><button class="tab${svMode==='s'?' on':''}" data-m="s">${t('儲存')}</button><button class="tab${svMode==='l'?' on':''}" data-m="l">${t('讀取')}</button></div>`:'')+`<div class="svp">${Array.from({length:pages},(_,i)=>`<button class="tab${i===svPage?' on':''}" data-p="${i}" ${i===svPage?'aria-current="page"':''}>${i*PER+1}–${Math.min(SLOTS,(i+1)*PER)}</button>`).join('')}</div><div class="svg">${Array.from({length:PER},(_,i)=>card(svPage*PER+i+1)).join('')}</div><p class="hint" style="margin:14px 0 0">${t('進度也會自動保存在這個瀏覽器，可以從標題畫面「繼續」。')}</p>`);
+  const B=$('bkB'),redraw=()=>{const y=B.scrollTop;saves();B.scrollTop=y},sure=(e,msg,f)=>{if(arm===e){arm=null;return f()}if(arm){arm.classList.remove('arm');arm.dataset.q=''}arm=e;e.classList.add('arm');e.dataset.q=msg;Sfx.play('tap')};
+  B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>saves(b.dataset.m));B.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{svPage=+b.dataset.p;saves()});
+  B.querySelectorAll('.sv').forEach(d=>{const n=d.dataset.n,go=d.querySelector('.go'),rm=d.querySelector('.rm'),has=!!rm,put=()=>{ls.set('-s'+n,snap())?toast(t('已儲存到第 {n} 格',{n})):toast(t('這個瀏覽器無法儲存'));Sfx.play('pick');redraw()},get=()=>{const s=ls.get('-s'+n);if(s){$('bk').hidden=true;load(s)}};
+   go.onclick=()=>svMode==='s'?has?sure(go,t('再點一次覆蓋'),put):put():playing?sure(go,t('再點一次讀取'),get):get();
+   if(rm)rm.onclick=()=>sure(rm,t('確定？'),()=>{ls.del('-s'+n);redraw()})})}
+$('bSave').onclick=()=>saves('s');$('tLoad').onclick=()=>saves('l');
 $('bSet').onclick=menu;
 function ends(){const g=ls.get('-end')||{};book(t('結局收藏'),'<p class="hint">'+Object.keys(g).length+' / '+Object.keys(ENDINGS).length+'</p><div class="en">'+Object.entries(ENDINGS).map(([k,e])=>g[k]?`<div class="got"><b>${t(e[0])}</b><span>${t(e[1])}</span>${SC['af_'+k]?`<button data-af="${k}">${t('後日談')}</button>`:''}</div>`:`<div><b>${t('？？？')}</b><span>${t('還沒有走到的結尾')}</span></div>`).join('')+'</div>');$('bkB').querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{if(playing)save();epilogue(b.dataset.af)})}
 
@@ -256,7 +267,7 @@ function draw(){ren.setClearColor(0x121a30,1);ren.clear();fl.visible=tMode;if(tM
 let last=0,stop=false,ut=0;function loop(n){requestAnimationFrame(loop);if(stop)return;const dt=Math.min(.05,(n-last)/1000||.016);last=n;step(dt);tags.hidden=tMode;if(!tMode)ui();draw()}
 async function boot(){applyLang(ls.get('-lang')||(/^ja/i.test(navigator.language||'')?'ja':'zh'));const ids=Object.keys(NAME);resize();for(let i=0;i<ids.length;i++){$('tMsg').textContent=t('正在喚醒七名少女… {n} / 7',{n:i+1});await new Promise(r=>setTimeout(r,16));Chars.build(ids[i])}
   $('tMsg').textContent=t('正在搭建鳥籠…');await new Promise(r=>setTimeout(r,16));World.init(scene);scene.add(ring);P=actor('rin',2,17);for(const i of NPCS){actor(i,4,17);A[i].on=i==='mio'}
-  {const q=ls.get('-snd2')||(ls.get('-snd')===false?{music:false,sfx:false}:{});if(q.music===false)Sfx.setMusic(false);if(q.sfx===false)Sfx.setSfx(false)}title();$('tMsg').dataset.i='七名少女，三枚徽章，和一段誰都不肯說的過去。';$('tMsg').textContent=t($('tMsg').dataset.i);$('tNew').disabled=$('tEnd').disabled=$('tSet').disabled=false;
+  {const q=ls.get('-snd2')||(ls.get('-snd')===false?{music:false,sfx:false}:{});if(q.music===false)Sfx.setMusic(false);if(q.sfx===false)Sfx.setSfx(false)}title();$('tMsg').dataset.i='七名少女，三枚徽章，和一段誰都不肯說的過去。';$('tMsg').textContent=t($('tMsg').dataset.i);$('tNew').disabled=$('tEnd').disabled=$('tSet').disabled=$('tLoad').disabled=false;
   const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot){hot.snapshot(()=>({s:playing?(busy?ls.get('-auto'):snap()):null}));hot.ready&&hot.ready(d=>{if(d&&d.s)load(d.s)})}
   setInterval(save,15000);requestAnimationFrame(loop)}
 boot();
