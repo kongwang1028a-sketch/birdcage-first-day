@@ -234,7 +234,7 @@ rin think: 七月二十四日。
 @ bgm calm
 : 走廊盡頭，是一座七角形的大廳。
 : 正中央立著一根柱子，頂端的螢幕上，一隻橘色的眼睛緩緩轉動。
-: 還有五個人。全都是和我們同樣制服的少女。
+: 還有五個人。全都是和我們差不多年紀的少女，胸前別著同樣的校徽。
 akane shout: 喔！又有人出來了！太好了，這樣是七個！
 akane smile: 我是早乙女茜！叫我茜就好。本來今天要去田徑社報到的說。
 tsumugi sad: 一之瀨……紬。那個……請多指教。
@@ -437,7 +437,7 @@ akane shout: 啊、啊啊沒事！做惡夢啦！
     @ +akane 6
     @ flag stair
 
-# akane_r | talk akane | ch>=1 & ch<3 | rep
+# akane_r | talk akane | ch>=1 & ch<5 | rep
 @if akane>=30
     akane happy: 御堂！等出去之後，來看我跑步吧。我會跑給妳看，第一名的那種！
 @else
@@ -481,7 +481,7 @@ tsumugi sad: 那天之後我就轉學了。連一句謝謝都沒說。妳因為�
 @ truth t_school
 @ note 紬就是國二時我幫過的那個女生。我們七個人……該不會全都來自汐見中學？
 
-# tsumugi_r | talk tsumugi | ch>=1 & ch<3 | rep
+# tsumugi_r | talk tsumugi | ch>=1 & ch<5 | rep
 @if tsumugi>=30
     tsumugi smile: 御堂同學，這本書的主角……有點像妳。最後一頁我還捨不得看。
 @else
@@ -530,7 +530,7 @@ reina think: 御堂。一個人如果做了無法挽回的事，道歉還有意�
     @ +reina 5
     @ flag reina_sus
 
-# reina_r | talk reina | ch>=1 & ch<3 | rep
+# reina_r | talk reina | ch>=1 & ch<5 | rep
 @if reina>=30
     reina shy: 喂。……妳的領結歪了。別動。
 @else
@@ -584,7 +584,7 @@ ruri sad: ……
     @ +ruri 6
 @ flag stair
 
-# ruri_r | talk ruri | ch>=1 & ch<3 | rep
+# ruri_r | talk ruri | ch>=1 & ch<5 | rep
 @if ruri>=30
     ruri smile: 妳的腳步聲，我分得出來。……不吵。
 @else
@@ -626,7 +626,7 @@ yoruko sad: 他說，這裡關過的女孩子，大部分都沒有做錯什麼�
     @ +yoruko 6
 @ flag yo_grand
 
-# yoruko_r | talk yoruko | ch>=1 & ch<3 | rep
+# yoruko_r | talk yoruko | ch>=1 & ch<5 | rep
 @if yoruko>=30
     yoruko smile: 跟妳說話的時候，左腳就不太痛了。真奇怪。
 @else
@@ -781,7 +781,7 @@ rin surprise: ……七個人，全都是？
 : 「新生名冊」。七個名字，同一所國中。
 
 # pillar1 | obj pillar | ch>=1 | rep
-@if ch>=3
+@if ch>=5
     : 眼睛已經閉上了。螢幕裡只映出我自己。
 @else
     : 橘色的眼睛緩緩轉過來，盯著我。
@@ -868,7 +868,7 @@ rin surprise: ……七個人，全都是？
 # trunk2 | obj trunk | ch>=1 | rep
 : 玲奈的皮箱。還是別亂動比較好。
 
-# music1 | obj musicbox | ch>=1 & ch<3 | rep
+# music1 | obj musicbox | ch>=1 & ch<5 | rep
 : 一個舊音樂盒。旋律只到一半就停了。
 : 底座刻著：「給夜子，祝早日康復。汐見綜合醫院　兒童病房」
 @if !s_music
@@ -876,8 +876,8 @@ rin surprise: ……七個人，全都是？
     @ flag s_music
     @ note 夜子的音樂盒來自「汐見綜合醫院」。
 
-# music2 | obj musicbox | ch>=3 | rep
-: 音樂盒的夾層是空的。那把鑰匙，一直都在這裡。
+# music2 | obj musicbox | ch>=5 | rep
+: 音樂盒不在這裡了。它在鐘塔上，和大家的行李放在一起。
 
 # washer1 | obj washer | ch>=1 & !seen_hanky & !item_hanky | once
 : 四台洗衣機裡，只有一台還在轉。
@@ -1337,7 +1337,7 @@ mio sad: 告解室的門開了。……我在那裡等妳，好嗎？
 # mio_2r | talk mio | ch==2 & ctrl_open & !film | rep
 mio sad: ……真的要看嗎。
 
-# yoruko_3 | talk yoruko | ch==2 & (truth_patient) | once
+# yoruko_3 | talk yoruko | ch>=2 & ch<5 & (truth_patient) | once
 rin sad: 掉下去的人，是妳。
 yoruko normal: ……終於找到了。
 yoruko smirk: 那麼，妳要對我說什麼呢？御堂凜。
@@ -1405,23 +1405,17 @@ mio cry: 結果，一點都不便宜。
 @ bgm calm
 : 走出告解室的時候，大廳的燈全部亮了。
 : 柱子上的眼睛，閉上了。
-@ note 都說出來了。現在，只剩下大門——還有，在大門前等著的人。
-@ at yoruko 3,11
-@ at mio 31,10
-@ at rin 31,9
 
 # confess1 | obj confess | ch>=1 | rep
 : 木格窗的另一邊，已經沒有人了。
 
-# yoruko_4 | talk yoruko | ch==3 | once
+# yoruko_4 | talk yoruko | ch==5 | once
 yoruko smile: 來了呢。
-rin normal: 關我們的人，是妳。
-yoruko normal: 嗯。舊校舍、熱可可、廣播、番茄湯。全部都是我。
-yoruko sad: 我只是想知道，把那天的人全部放在一起，會不會有一個人……願意說真話。
+yoruko normal: 妳們走吧。我在這裡，等人來接我就好。
 @if yo_sorry
-    yoruko smile: 結果，有人連「對不起」都說了。我的計畫書裡，沒有這一頁。
+    yoruko smile: 有人對我說了「對不起」。我的計畫書裡，本來沒有這一頁。
 - 「跟我們一起出去。」
-    rin normal: 妳也是囚犯。第七個。所以，妳也要一起出去。
+    rin normal: 收容人數，零名。所以，妳也要一起出去。
     yoruko surprise: ……妳是笨蛋嗎？
     rin normal: 大概吧。
     @ +yoruko 14
@@ -1434,12 +1428,12 @@ yoruko sad: 我只是想知道，把那天的人全部放在一起，會不會�
 - 「把門打開。」
     yoruko smirk: 門一直都在那裡呀。只是要兩個人才推得動。
     @ -yoruko 3
-@ note 夜子承認了一切。大門要兩個人同時拉動拉桿。決定好了，就去大門吧。
+@ note 和夜子談過了。大門要兩個人同時拉動拉桿。決定好了，就去大門吧。
 
-# yoruko_4r | talk yoruko | ch==3 | rep
+# yoruko_4r | talk yoruko | ch==5 | rep
 yoruko smile: 不用急。鳥籠的門，今天會開到很晚。
 
-# mio_3a | talk mio | ch==3 & mio>=70 | once
+# mio_3a | talk mio | ch==5 & mio>=80 | once
 mio shy: 凜。等出去之後……
 mio shy: 我們再去一次夏日祭典，好不好？
 - 「這次，蘋果糖我買兩支。」
@@ -1452,31 +1446,31 @@ mio shy: 我們再去一次夏日祭典，好不好？
     : 她把發燙的臉，埋進過長的袖子裡。
     @ +mio 9
 
-# mio_3r1 | talk mio | ch==3 & mio>=40 | rep
+# mio_3r1 | talk mio | ch==5 & mio>=40 | rep
 mio smile: 走吧，凜。……這次，我走在妳旁邊。
 
-# mio_3r2 | talk mio | ch==3 & mio<40 | rep
+# mio_3r2 | talk mio | ch==5 & mio<40 | rep
 mio sad: 門，要兩個人才打得開呢。……我會幫忙的。只是幫忙。
 
-# akane_3r | talk akane | ch==3 | rep
+# akane_3r | talk akane | ch==5 | rep
 @if akane>=65
     akane shy: 御堂，要是……要是妳還沒決定跟誰一起推那扇門的話。我力氣很大喔。
 @else
     akane smile: 出去之後第一件事，我要跑到腳斷掉為止！
 
-# tsumugi_3r | talk tsumugi | ch==3 | rep
+# tsumugi_3r | talk tsumugi | ch==5 | rep
 @if tsumugi>=58
     tsumugi shy: 御堂同學。我有一封……寫了兩年的信。如果妳願意，出去之後，可以聽我念嗎？
 @else
     tsumugi smile: 故事的最後一頁，我想自己翻。
 
-# reina_3r | talk reina | ch==3 | rep
+# reina_3r | talk reina | ch==5 | rep
 @if reina>=60
     reina shy: 我、我可不是在等妳來邀我。只是剛好站在這裡而已。
 @else
     reina normal: 終於能洗個像樣的澡了。……謝了，御堂。
 
-# ruri_3r | talk ruri | ch==3 | rep
+# ruri_3r | talk ruri | ch==5 | rep
 @if ruri>=50
     ruri shy: 攝影機都關了。所以現在說的話，不會留下紀錄。……我想跟妳一起走。
 @else
@@ -1500,24 +1494,26 @@ mio sad: 門，要兩個人才打得開呢。……我會幫忙的。只是幫�
 ~ 一個人，不可能同時拉到兩支。
 ~ ……要先把真相弄清楚。
 
-# gate3 | obj gate | ch==3 | rep
+# gate3 | obj gate | ch==5 | rep
 : 三枚徽章在凹槽裡發光。兩支拉桿，要在同一個瞬間拉下。
 ~ 踏出去之前，我得想清楚。要用什麼樣的方式，離開這裡。
-- 對所有人說出真相，七個人一起離開 [truth>=5 & mio>=70 & peace & yo_join]
+- 帶著五十三封信，七個人一起離開 [let1 & let2 & let3 & let4 & truth>=5 & mio>=80 & peace & yo_join]
+    @ goto fin_letters
+- 對所有人說出真相，七個人一起離開 [truth>=5 & mio>=80 & peace & yo_join]
     @ goto fin_true
-- 牽起澪的手 [mio>=70]
+- 牽起澪的手 [mio>=80]
     @ goto fin_mio
-- 「澪，幫我拉另一邊。」 [mio>=25 & mio<70]
+- 「澪，幫我拉另一邊。」 [mio>=25 & mio<80]
     @ goto fin_side
-- 找茜一起推開門 [akane>=65]
+- 找茜一起推開門 [akane>=65 & (n_akane | akane>=95)]
     @ goto fin_akane
-- 找紬一起推開門 [tsumugi>=58]
+- 找紬一起推開門 [tsumugi>=58 & (n_tsumugi | tsumugi>=95)]
     @ goto fin_tsumugi
-- 找玲奈一起推開門 [reina>=60]
+- 找玲奈一起推開門 [reina>=60 & (n_reina | reina>=95)]
     @ goto fin_reina
-- 找琉璃一起推開門 [ruri>=50]
+- 找琉璃一起推開門 [ruri>=50 & (n_ruri | ruri>=95)]
     @ goto fin_ruri
-- 留下來，陪夜子 [yoruko>=50]
+- 留下來，陪夜子 [yoruko>=50 & (n_yoruko | yoruko>=95)]
     @ goto fin_yoruko
 - 用棍子卡住一支拉桿，自己走
     @ goto fin_alone
@@ -1554,6 +1550,14 @@ rin smile: 走吧，夜子。開學典禮要遲到了。
 # fin_true2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 7,98
+@ at mio 8,98
+@ at akane 11,97
+@ at tsumugi 9,99
+@ at reina 5,97
+@ at ruri 4,99
+@ at yoruko 6,99
 : 門外，是四月的早晨。
 : 山坡上的櫻花，正被風吹得漫天飛舞。遠處傳來月見坂高中的鐘聲。
 : 真正的，學校的鐘聲。
@@ -1582,6 +1586,9 @@ rin shy: 囉、囉嗦。
 # fin_mio2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 7,98
+@ at mio 8,98
 : 門外，下著不合季節的雪。
 : 櫻花和雪混在一起，分不出哪個是哪個。
 mio surprise: 凜，妳看。
@@ -1611,6 +1618,9 @@ mio normal: 嗯。
 # fin_side2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 6,98
+@ at mio 9,98
 : 陽光刺得眼睛發痛。
 : 坡道下面，是我們住了十五年的城鎮。
 mio normal: ……我往這邊。
@@ -1635,6 +1645,8 @@ rin normal: ……學校見。
 # fin_alone2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 7,98
 : 門只開了一條縫。我側身擠了出去。
 mio surprise: ——凜！
 : 身後，鐵棍發出斷裂的聲音。門重重地關上了。
@@ -1657,6 +1669,9 @@ akane happy: 交給我！預備——！
 # fin_akane2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 6,98
+@ at akane 9,98
 : 門一開，茜就衝了出去。
 : 跑了二十公尺，她緊急煞車，又跑了回來。
 akane shout: 差點又一個人跑掉了！
@@ -1677,6 +1692,9 @@ rin smile: 沒關係。我數，妳跟著我。
 # fin_tsumugi2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 10,97
+@ at tsumugi 11,97
 : 坡道旁的長椅上，紬攤開一張摺得很小的信紙。
 tsumugi shy: 「給御堂凜同學。謝謝妳幫我撿起第一本書。」
 tsumugi shy: 「我轉學之後，每讀完一本，就會想，如果是妳，會喜歡哪一句。」
@@ -1699,6 +1717,9 @@ reina shy: ……出去之後，就要面對大家了。當然會怕。
 # fin_reina2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 7,98
+@ at reina 8,98
 : 九條家的黑頭車停在坡道下。玲奈看了一眼，然後轉身，朝學校的方向走。
 rin surprise: 妳不坐車？
 reina smirk: 用走的。今天想用走的。
@@ -1721,6 +1742,9 @@ ruri shy: ……一起拉。
 # fin_ruri2 | sub
 @ open gate
 @ fade
+@ off all
+@ at rin 7,98
+@ at ruri 8,98
 : 手機的訊號，一格一格地恢復了。
 : 琉璃盯著螢幕，把帳號一個一個登出，然後長按，刪除。
 rin surprise: 可以嗎？

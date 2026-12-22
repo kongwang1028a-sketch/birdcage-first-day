@@ -3,24 +3,26 @@
    一格 = 1 單位。x 往東、z 往南。
    ============================================================ */
 const World=(()=>{
-const W=45,H=24,PI=Math.PI;
+const W=45,H=120,FH=30,PI=Math.PI;
 const ROOMS={ // x0,x1,z0,z1
  control:{n:'監控室',r:[1,8,1,7]},library:{n:'圖書室',r:[10,17,1,7]},infirmary:{n:'醫務室',r:[19,26,1,7]},chapel:{n:'告解室',r:[28,35,1,7]},
  hall:{n:'中央大廳',r:[1,35,9,14]},laundry:{n:'鍋爐洗衣房',r:[37,43,9,14]},
- cellA:{n:'七號牢房',r:[1,5,16,20]},cellB:{n:'六號牢房',r:[7,11,16,20]},cellC:{n:'五號牢房',r:[13,17,16,20]},cellD:{n:'四號牢房',r:[19,23,16,20]},canteen:{n:'食堂',r:[25,35,16,22]}};
+ cellA:{n:'七號牢房',r:[1,5,16,20]},cellB:{n:'六號牢房',r:[7,11,16,20]},cellC:{n:'五號牢房',r:[13,17,16,20]},cellD:{n:'四號牢房',r:[19,23,16,20]},canteen:{n:'食堂',r:[25,35,16,22]},...World2.ROOMS};
 const DOORS={ // 門：格子、樣式
  cellA:{c:[[3,15]],t:'bar',open:0},cellB:{c:[[9,15]],t:'bar',open:0},cellC:{c:[[15,15]],t:'bar',open:0},cellD:{c:[[21,15]],t:'bar',open:0},
  control:{c:[[5,8]],t:'steel',open:0},library:{c:[[13,8]],t:'wood',open:1},infirmary:{c:[[22,8]],t:'white',open:1},chapel:{c:[[31,8]],t:'dark',open:0},
- gate:{c:[[0,11],[0,12]],t:'gate',open:0}};
-const OPEN=[[30,15],[31,15],[36,11],[36,12]];
+ gate:{c:[[0,11],[0,12]],t:'gate',open:0},...World2.DOORS};
+const OPEN=[[30,15],[31,15],[36,11],[36,12],...World2.OPEN];
 const g=[];for(let z=0;z<H;z++)g.push(new Uint8Array(W)); // 0 虛空 1 地板 2 牆
-for(const k in ROOMS){const [a,b,c,d]=ROOMS[k].r;for(let z=c-1;z<=d+1;z++)for(let x=a-1;x<=b+1;x++)if(!g[z][x])g[z][x]=2;}
+for(const k in ROOMS){if(ROOMS[k].open)continue;const [a,b,c,d]=ROOMS[k].r;for(let z=c-1;z<=d+1;z++)for(let x=a-1;x<=b+1;x++)if(!g[z][x])g[z][x]=2;}
 for(const k in ROOMS){const [a,b,c,d]=ROOMS[k].r;for(let z=c;z<=d;z++)for(let x=a;x<=b;x++)g[z][x]=1}
 OPEN.forEach(([x,z])=>g[z][x]=1);for(const k in DOORS)DOORS[k].c.forEach(([x,z])=>g[z][x]=1);
 const block=[];for(let z=0;z<H;z++)block.push(new Uint8Array(W));
-const doorAt={};for(const k in DOORS)DOORS[k].c.forEach(([x,z])=>doorAt[x+','+z]=k);
+const doorAt={};for(const k in DOORS)DOORS[k].init=DOORS[k].open;for(const k in DOORS)DOORS[k].c.forEach(([x,z])=>doorAt[x+','+z]=k);
 const walk=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&g[z][x]===1&&!block[z][x]&&!(doorAt[x+','+z]&&!DOORS[doorAt[x+','+z]].open);
-const roomAt=(x,z)=>{x=Math.round(x);z=Math.round(z);for(const k in ROOMS){const [a,b,c,d]=ROOMS[k].r;if(x>=a&&x<=b&&z>=c&&z<=d)return k}return 'hall'};
+const floorOf=z=>Math.floor((z+3)/FH);
+const FG={},grp=k=>FG[k]||(FG[k]=(()=>{const q=new THREE.Group();q.visible=k===0;return q})());
+const roomAt=(x,z)=>{x=Math.round(x);z=Math.round(z);for(const k in ROOMS){const [a,b,c,d]=ROOMS[k].r;if(x>=a&&x<=b&&z>=c&&z<=d)return k}return World2.DEF[floorOf(z)]||'hall'};
 
 /* ===== 路徑 ===== */
 function path(sx,sz,tx,tz,near=0){sx=Math.round(sx);sz=Math.round(sz);tx=Math.round(tx);tz=Math.round(tz);
@@ -47,22 +49,24 @@ const MB=new THREE.MeshBasicMaterial({vertexColors:true}),MO=new THREE.MeshBasic
 
 /* ===== 窗光：窗戶、光束、地上光影共用同一組資料與光線方向 =====
    [x, 牆的 z, 光線往東偏多少（每下降 1 單位）] */
-const WINS=[[3,8,.4],[9.5,8,.4],[20,8,.4],[27,8,.4],[16.7,0,-.5],[20.3,0,.25],[25,0,-.25],[39,8,.4]],WY0=1.52,WY1=2.18,WHW=.5,LZ=1.05;
+const WINS=[[3,8,.4],[9.5,8,.4],[20,8,.4],[27,8,.4],[16.7,0,-.5],[20.3,0,.25],[25,0,-.25],[39,8,.4],...World2.WINS],WY0=1.52,WY1=2.18,WHW=.5,LZ=1.05;
 /* ===== 地板貼圖 ===== */
-function floorTex(){const S=40,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.fillStyle='#10172a';c.fillRect(0,0,cv.width,cv.height);
+function floorTex(F){const S=40,cv=document.createElement('canvas');cv.width=W*S;cv.height=(F===3?14:24)*S;const c=cv.getContext('2d');c.fillStyle='#10172a';c.fillRect(0,0,cv.width,cv.height);c.translate(0,-F*FH*S-(F===3?3*S:0));const inF=k=>floorOf(ROOMS[k].r[2])===F;
   let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;const px=(x,z,w,h)=>[(x-.0)*S,(z-.0)*S,w*S,h*S];
-  const tile=(k,a,b,n,line)=>{const [x0,x1,z0,z1]=ROOMS[k].r;for(let z=z0-.5;z<z1+.5;z+=1/n)for(let x=x0-.5;x<x1+.5;x+=1/n){const i=Math.round((x-x0+.5)*n)+Math.round((z-z0+.5)*n);c.fillStyle=i%2?a:b;c.fillRect((x+.5)*S,(z+.5)*S,S/n+1,S/n+1);c.fillStyle=`rgba(${R()>.5?'255,255,255':'10,10,40'},${R()*.045})`;c.fillRect((x+.5)*S,(z+.5)*S,S/n+1,S/n+1);if(line){c.strokeStyle=line;c.lineWidth=1.5;c.strokeRect((x+.5)*S,(z+.5)*S,S/n,S/n)}}};
-  const wood=(k,cols)=>{const [x0,x1,z0,z1]=ROOMS[k].r;for(let z=z0-.5,i=0;z<z1+.5;z+=.25,i++){let x=x0-.5-(i%3)*.8;while(x<x1+.5){const w=2.4,a=Math.max(x,x0-.5),b=Math.min(x+w,x1+.5);if(b>a){c.fillStyle=cols[Math.floor(R()*cols.length)];c.fillRect((a+.5)*S,(z+.5)*S,(b-a)*S,.25*S);c.strokeStyle='rgba(50,24,20,.38)';c.lineWidth=1.4;c.strokeRect((a+.5)*S,(z+.5)*S,(b-a)*S,.25*S)}x+=w}}};
+  const tile=(k,a,b,n,line)=>{if(!inF(k))return;const [x0,x1,z0,z1]=ROOMS[k].r;for(let z=z0-.5;z<z1+.5;z+=1/n)for(let x=x0-.5;x<x1+.5;x+=1/n){const i=Math.round((x-x0+.5)*n)+Math.round((z-z0+.5)*n);c.fillStyle=i%2?a:b;c.fillRect((x+.5)*S,(z+.5)*S,S/n+1,S/n+1);c.fillStyle=`rgba(${R()>.5?'255,255,255':'10,10,40'},${R()*.045})`;c.fillRect((x+.5)*S,(z+.5)*S,S/n+1,S/n+1);if(line){c.strokeStyle=line;c.lineWidth=1.5;c.strokeRect((x+.5)*S,(z+.5)*S,S/n,S/n)}}};
+  const wood=(k,cols)=>{if(!inF(k))return;const [x0,x1,z0,z1]=ROOMS[k].r;for(let z=z0-.5,i=0;z<z1+.5;z+=.25,i++){let x=x0-.5-(i%3)*.8;while(x<x1+.5){const w=2.4,a=Math.max(x,x0-.5),b=Math.min(x+w,x1+.5);if(b>a){c.fillStyle=cols[Math.floor(R()*cols.length)];c.fillRect((a+.5)*S,(z+.5)*S,(b-a)*S,.25*S);c.strokeStyle='rgba(50,24,20,.38)';c.lineWidth=1.4;c.strokeRect((a+.5)*S,(z+.5)*S,(b-a)*S,.25*S)}x+=w}}};
   tile('hall','#8fa3b8','#7d93aa',1,'rgba(40,58,86,.30)');tile('laundry','#7fa9b8','#6e99ab',2,'rgba(30,60,80,.3)');tile('infirmary','#dcebe6','#c5ddd8',2,'rgba(90,130,130,.25)');tile('canteen','#f0dcb8','#dfb98a',1,'rgba(120,80,50,.25)');
   for(const k of ['cellA','cellB','cellC','cellD'])tile(k,'#9a9aac','#9191a5',1,'rgba(50,48,76,.35)');
   wood('library',['#a8744e','#9b6844','#b27f57','#93603e']);tile('control','#3c4762','#364059',1,'rgba(110,210,240,.18)');tile('chapel','#76709a','#6a648e',1,'rgba(36,28,66,.4)');
   // 連通口
   for(const [x,z,f] of [[30,15,'#dfb98a'],[31,15,'#f0dcb8'],[36,11,'#6e99ab'],[36,12,'#7fa9b8'],[3,15,'#7d859b'],[9,15,'#7d859b'],[15,15,'#7d859b'],[21,15,'#7d859b'],[5,8,'#3c4762'],[13,8,'#9b6844'],[22,8,'#c5ddd8'],[31,8,'#6a648e'],[0,11,'#59657e'],[0,12,'#59657e']]){c.fillStyle=f;c.fillRect(...px(x,z,1,1))}
+  if(F===0){
   // 大廳：中線與箭頭、中央圓徽
   c.fillStyle='rgba(240,122,44,.75)';c.fillRect(1*S,9.42*S,35*S,.07*S);c.fillRect(1*S,14.5*S,35*S,.07*S);
   c.save();c.translate(18.5*S,12*S);c.fillStyle='#5d7391';c.beginPath();c.arc(0,0,2.3*S,0,7);c.fill();c.strokeStyle='#dfe8f2';c.lineWidth=4;c.beginPath();c.arc(0,0,2.1*S,0,7);c.stroke();for(let i=0;i<7;i++){c.rotate(PI*2/7);c.fillStyle='#dfe8f2';c.beginPath();c.moveTo(0,-1.95*S);c.lineTo(.16*S,-1.55*S);c.lineTo(-.16*S,-1.55*S);c.fill()}c.restore();
   // 地毯
-  const rug=(x,z,w,h,a,b)=>{c.fillStyle=a;c.fillRect(...px(x,z,w,h));c.strokeStyle=b;c.lineWidth=4;c.strokeRect((x+.12)*S,(z+.12)*S,(w-.24)*S,(h-.24)*S)};
+  }const rug=(x,z,w,h,a,b)=>{c.fillStyle=a;c.fillRect(...px(x,z,w,h));c.strokeStyle=b;c.lineWidth=4;c.strokeRect((x+.12)*S,(z+.12)*S,(w-.24)*S,(h-.24)*S)};
+  World2.paint(c,S,tile,wood,rug,px);for(const [x,z,f] of [[40,15,'#7d93aa'],[36,45,'#526569'],[30,43,'#6a5d53'],[18,43,'#507074'],[9,43,'#545166'],[12,47,'#715f47'],[22,47,'#61526c'],[36,75,'#ac7b52'],[30,73,'#ba8e60'],[20,73,'#925643'],[11,73,'#634232'],[30,77,'#9e847b'],[17,77,'#8fa884'],[18,77,'#9fb693'],[7,75,'#827b9f']]){c.fillStyle=f;c.fillRect(...px(x,z,1,1))}
   rug(31,2.6,2,5.4,'#a63a4c','#e8bd72');rug(12.2,3.3,4,2.6,'#3f6a62','#d9c48a');rug(20.4,17.6,2.2,2,'#5a4a86','#b99be0');rug(2.6,17.4,1.8,1.8,'#7d8bab','#c8d3ea');
   // 告解室彩窗投影
   c.save();c.globalAlpha=.42;['#e8627c','#f2b64a','#5fb6e8','#9a7cf0','#6fd0a0'].forEach((q,i)=>{c.fillStyle=q;for(let j=0;j<3;j++){c.beginPath();c.moveTo((29.0+i*.42+j*.2)*S,(2.5+j*.9)*S);c.lineTo((29.38+i*.42+j*.2)*S,(2.5+j*.9)*S);c.lineTo((29.56+i*.42+j*.2)*S,(3.25+j*.9)*S);c.lineTo((29.18+i*.42+j*.2)*S,(3.25+j*.9)*S);c.fill()}});c.restore();
@@ -73,12 +77,12 @@ function floorTex(){const S=40,cv=document.createElement('canvas');cv.width=W*S;
   // 光暈
   const lit=(x,z,r,col,a)=>{const q=c.createRadialGradient((x+.5)*S,(z+.5)*S,0,(x+.5)*S,(z+.5)*S,r*S);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);c.fillStyle=q;c.fillRect((x-r)*S,(z-r)*S,(2*r+1)*S,(2*r+1)*S)};
   // 接觸陰影：貼牆變暗
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(g[z][x]===1)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(g[z+dz]?.[x+dx]!==2)continue;if(z+dz===15&&x<24)continue;const a=c.createLinearGradient((x+.5+dx*.5)*S,(z+.5+dz*.5)*S,(x+.5-dx*.25)*S,(z+.5-dz*.25)*S);a.addColorStop(0,'rgba(20,20,60,.42)');a.addColorStop(1,'rgba(20,20,60,0)');c.fillStyle=a;c.fillRect(x*S,z*S,S,S)}
+  for(let z=Math.max(0,F*FH);z<Math.min(H,(F+1)*FH);z++)for(let x=0;x<W;x++)if(g[z][x]===1)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(g[z+dz]?.[x+dx]!==2)continue;if(z+dz===15&&x<24)continue;if(z>=92&&x<32)continue;const a=c.createLinearGradient((x+.5+dx*.5)*S,(z+.5+dz*.5)*S,(x+.5-dx*.25)*S,(z+.5-dz*.25)*S);a.addColorStop(0,'rgba(20,20,60,.42)');a.addColorStop(1,'rgba(20,20,60,0)');c.fillStyle=a;c.fillRect(x*S,z*S,S,S)}
   return{cv,c,S,lit}}
 
 /* ===== 牆 ===== */
-const HW=2.5,TH={hall:['#4d6784','#aebccb'],laundry:['#3f6f82','#a9c6d0'],infirmary:['#7fb3ab','#edf5f2'],canteen:['#b36b46','#f6e6c8'],library:['#6d4632','#d9c3a0'],control:['#28324c','#4c5a7c'],chapel:['#453b68','#8f86b5'],cellA:['#5b6078','#b3b5c6'],cellB:['#5b6078','#b3b5c6'],cellC:['#5b6078','#b3b5c6'],cellD:['#4c4568','#a59dbf']};
-const walls=[];
+const HW=2.5,TH={hall:['#4d6784','#aebccb'],laundry:['#3f6f82','#a9c6d0'],infirmary:['#7fb3ab','#edf5f2'],canteen:['#b36b46','#f6e6c8'],library:['#6d4632','#d9c3a0'],control:['#28324c','#4c5a7c'],chapel:['#453b68','#8f86b5'],cellA:['#5b6078','#b3b5c6'],cellB:['#5b6078','#b3b5c6'],cellC:['#5b6078','#b3b5c6'],cellD:['#4c4568','#a59dbf'],...World2.TH};
+const walls=[],gk=z=>floorOf(z)===3?'school':floorOf(z);
 function buildWalls(scene){
   const used=[];for(let z=0;z<H;z++)used.push(new Uint8Array(W));const isBar=(x,z)=>z===15&&x>0&&x<24&&x%6!==0;
   const themeS=(x,z)=>TH[g[z+1]?.[x]===1?roomAt(x,z+1):null],themeN=(x,z)=>TH[g[z-1]?.[x]===1?roomAt(x,z-1):null];
@@ -87,29 +91,29 @@ function buildWalls(scene){
     const face=(px,pz,fw,fd,t)=>{if(!t)return;b.box(px,0,pz,fw,.95,fd,t[0],{o:0,grad:v=>.72+.28*Math.min(1,v.y/.9)});b.box(px,1.0,pz,fw,HW-1.02,fd,t[1],{o:0,grad:v=>1-.16*Math.max(0,(v.y-1.4)/1.1)});b.box(px,.93,pz,fw+(fw<.1?.03:0),.08,fd+(fd<.1?.03:0),'#26304a',{o:0})};
     for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){face(x-cx,z-cz+.5,1,.04,themeS(x,z));face(x-cx,z-cz-.5,1,.04,themeN(x,z));
       if(g[z][x+1]===1)face(x-cx+.5,z-cz,.04,1,TH[roomAt(x+1,z)]);if(g[z][x-1]===1)face(x-cx-.5,z-cz,.04,1,TH[roomAt(x-1,z)])}
-    const m=b.mesh();m.position.set(cx,0,cz);scene.add(m);walls.push({m,x:cx,z:cz,hw:w/2,hd:d/2,s:1})};
+    const m=b.mesh();m.position.set(cx,0,cz);grp(gk(cz)).add(m);walls.push({m,x:cx,z:cz,hw:w/2,hd:d/2,s:1})};
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(g[z][x]!==2||used[z][x]||isBar(x,z))continue;let w=1;while(w<5&&g[z][x+w]===2&&!used[z][x+w]&&!isBar(x+w,z))w++;let h=1;if(w===1)while(h<4&&g[z+h]?.[x]===2&&!used[z+h][x]&&!isBar(x,z+h)&&!(g[z+h][x+1]===2&&!used[z+h][x+1]))h++;
     for(let i=0;i<w;i++)for(let j=0;j<h;j++)used[z+j][x+i]=1;seg(x,x+w-1,z,z+h-1)}
   // 牢房鐵欄
   const b=new Bld();for(let x=1;x<24;x++){if(!isBar(x,15))continue;const dr=[3,9,15,21].includes(x);if(!dr)for(const k of [-.33,0,.33])b.cyl(x+k,0,15,.045,2.35,'#8a93a8',{seg:7,o:.014});b.box(x,2.3,15,1.02,.12,.16,'#5b6480',{o:.015});if(!dr){b.box(x,.0,15,1.02,.12,.16,'#5b6480',{o:.015});b.box(x,1.2,15,1.02,.07,.1,'#5b6480',{o:.012})}}
-  const m=b.mesh();scene.add(m);barM=m}
+  const m=b.mesh();grp(0).add(m);barM=m}
 let barM;
 /* ===== 門 ===== */
 const doorM={};
-function buildDoors(scene){for(const k in DOORS){const d=DOORS[k],b=new Bld(),[x,z]=d.c[0];const grp=new THREE.Group();
+function buildDoors(scene){for(const k in DOORS){const d=DOORS[k],b=new Bld(),[x,z]=d.c[0];const dg=new THREE.Group();
   if(d.t==='bar'){for(const q of [-.4,-.2,0,.2,.4])b.cyl(q,.05,0,.04,2.2,'#b9c2d6',{seg:7,o:.014});b.box(0,.05,0,.94,.1,.1,'#8a93a8',{o:.014});b.box(0,2.15,0,.94,.1,.1,'#8a93a8',{o:.014});b.box(.3,1.0,.0,.3,.34,.14,'#f07a2c',{o:.014})}
   else if(d.t==='gate'){b.box(0,0,.5,.34,2.4,1.98,'#59627e');for(let i=0;i<4;i++)b.box(.18,.18+i*.56,.5,.06,.4,1.8,'#77819f',{o:.014});b.box(.23,0,.5,.05,2.4,.12,'#f07a2c',{o:.01});
     for(let i=0;i<3;i++)b.cyl(.25,1.75,.05+i*.45,.15,.08,'#2a3149',{r:[0,0,PI/2],o:.015})}
   else{const c={steel:'#5d6a88',wood:'#8a5a3a',white:'#e8f1ef',dark:'#4a3a62'}[d.t];b.box(0,0,0,.96,2.2,.14,c);b.box(0,1.25,.08,.4,.5,.02,{steel:'#8fe6ff',wood:'#f3dfae',white:'#9fd6cf',dark:'#d8a6f0'}[d.t],{o:.014});b.sph(.34,1.0,.12,.055,'#e8bd62')}
-  const m=b.mesh();grp.add(m);grp.position.set(x,0,z);scene.add(grp);
+  const m=b.mesh();dg.add(m);dg.position.set(x,0,z);const vert=k==='d_tower';if(vert)dg.rotation.y=PI/2;grp(gk(z)).add(dg);
   // 門框
-  if(d.t!=='bar'&&d.t!=='gate'){const f=new Bld();f.box(-.5,0,0,.12,2.32,1.06,'#2c3754');f.box(.5,0,0,.12,2.32,1.06,'#2c3754');f.box(0,2.24,0,1.12,.26,1.06,'#2c3754');const q=f.mesh();q.position.set(x,0,z);scene.add(q);walls.push({m:q,x,z,hw:.5,hd:.5,s:1})}
-  doorM[k]={g:grp,m,d,x,z,k:d.open?1:0}}}
+  if(d.t!=='bar'&&d.t!=='gate'){const f=new Bld();f.box(-.5,0,0,.12,2.32,1.06,'#2c3754');f.box(.5,0,0,.12,2.32,1.06,'#2c3754');f.box(0,2.24,0,1.12,.26,1.06,'#2c3754');const q=f.mesh();q.position.set(x,0,z);if(vert)q.rotation.y=PI/2;grp(gk(z)).add(q);walls.push({m:q,x,z,hw:.5,hd:.5,s:1})}
+  doorM[k]={g:dg,m,d,x,z,k:d.open?1:0}}}
 function tickDoors(dt){for(const k in doorM){const q=doorM[k];q.k+=((q.d.open?1:0)-q.k)*Math.min(1,dt*3.2);if(q.d.t==='gate')q.m.position.z=-2.05*q.k;else if(q.d.t==='bar')q.m.position.x=.95*q.k;else{q.m.position.y=-2.3*q.k;q.m.visible=q.k<.97}}}
 
 /* ===== 家具 ===== */
 const OBJ={};// id:{x,z,y,n,s:[站立點]}
-function props(scene,F){const b=new Bld(),B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)block[z][x]=1};
+function props(scene,F){let b=new Bld();const B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)block[z][x]=1};
   const obj=(id,n,x,z,y,s)=>OBJ[id]={id,n,x,z,y,s};
   const bed=(x,z,c,p='#f7f5ef')=>{b.box(x,.0,z,.86,.32,2.7,'#6d7690');b.box(x,.32,z,.82,.16,2.62,'#e9e8ee');b.box(x,.44,z+.42,.88,.12,1.76,c);b.box(x,.48,z-.98,.6,.14,.42,p);b.box(x,0,z-1.34,.9,.95,.08,'#59627e');b.box(x,0,z+1.34,.9,.6,.08,'#59627e')};
   const cell=(x0,c1,c2)=>{bed(x0,18.6,c1);bed(x0+4,18.6,c2);B(x0,x0,18,20);B(x0+4,x0+4,18,20);
@@ -175,41 +179,44 @@ function props(scene,F){const b=new Bld(),B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z
   b.box(4.5,0,1.35,5.4,.72,.8,'#46537a');b.box(4.5,.72,1.4,5.5,.07,.9,'#6b7bab');B(2,7,1,1);for(let i=0;i<5;i++){b.box(2.5+i,1.02,.95,.9,.62,.1,'#1c2440');b.box(2.5+i,1.74,.85,.9,.62,.1,'#1c2440')}for(let i=0;i<14;i++)b.box(2.2+i*.35,.8,1.55,.2,.03,.12,['#ff8f6a','#7ff0c0','#ffd84d','#dfe6f2'][i%4],{o:0});
   obj('monitor','監視器主控台',4.5,1.5,2.5,[5,2]);b.box(1.05,.6,4.4,.3,1.3,1.1,'#8a93a8');b.box(1.22,.7,4.4,.03,1.1,.92,'#5b6480',{o:.01});for(let i=0;i<9;i++)b.box(1.25,.82+Math.floor(i/3)*.32,4.12+(i%3)*.28,.04,.16,.14,i%2?'#ffd84d':'#2a3149',{o:0});obj('breaker','配電盤',1.2,4.4,2.2,[2,4]);chair(5,2.7,'#3c4a6c');
   b.box(8.05,0,6.2,.7,.8,.9,'#39456a');b.cyl(7.68,.44,6.2,.16,.05,'#e8bd62',{r:[0,0,PI/2]});B(8,8,6,6);obj('desk','典獄長的抽屜',8,6.2,1.3,[7,6]);
-  const st=b.mesh();scene.add(st);
+  const st=b.mesh();grp(0).add(st);
   // 發光面：窗、螢幕、彩窗
   const plane=(w,h,x,y,z,ry,draw,pw=128,ph=128)=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;draw(c.getContext('2d'),pw,ph);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);m.rotation.y=ry;return m};
   const win=(c,w,h)=>{const a=c.createLinearGradient(0,0,0,h);a.addColorStop(0,'#5a7fc8');a.addColorStop(1,'#d5ebff');c.fillStyle=a;c.fillRect(0,0,w,h);c.fillStyle='#fff';for(let i=0;i<26;i++){c.globalAlpha=.5+.5*R();c.beginPath();c.arc(R()*w,R()*h,1.5+R()*2.4,0,7);c.fill()}c.globalAlpha=1;c.fillStyle='#1f2944';c.fillRect(0,0,w,6);c.fillRect(0,h-6,w,6);c.fillRect(0,0,6,h);c.fillRect(w-6,0,6,h);for(let i=1;i<4;i++)c.fillRect(w*i/4-3,0,6,h)};
-  const att=(m,x,z)=>{let bw=null;for(const w of walls)if(Math.abs(w.x-x)<=w.hw+.02&&Math.abs(w.z-z)<=w.hd+.02)bw=w;if(bw){m.position.x-=bw.x;m.position.z-=bw.z;bw.m.add(m)}else scene.add(m)};
+  const att=(m,x,z)=>{let bw=null;for(const w of walls)if(Math.abs(w.x-x)<=w.hw+.02&&Math.abs(w.z-z)<=w.hd+.02)bw=w;if(bw){m.position.x-=bw.x;m.position.z-=bw.z;bw.m.add(m)}else grp(gk(z)).add(m)};
   WINS.forEach(([x,z])=>att(plane(1.1,.75,x,1.85,z+.535,0,win),Math.round(x),z));
   att(plane(1.7,1.5,30,1.6,.535,0,(c,w,h)=>{const q=['#e8627c','#f2b64a','#5fb6e8','#9a7cf0','#6fd0a0'];c.beginPath();c.moveTo(0,h);c.lineTo(0,h*.4);c.quadraticCurveTo(w*.1,0,w/2,0);c.quadraticCurveTo(w*.9,0,w,h*.4);c.lineTo(w,h);c.clip();for(let i=0;i<40;i++){c.fillStyle=q[i%5];c.globalAlpha=.75+.25*R();c.beginPath();c.moveTo(w/2,h*.45);const a=i/40*PI*2;c.arc(w/2,h*.45,w,a,a+PI*2/40);c.fill()}c.globalAlpha=1;c.fillStyle='#fff6da';c.beginPath();c.arc(w/2,h*.45,w*.13,0,7);c.fill();c.strokeStyle='#1f1a36';c.lineWidth=4;for(let i=0;i<10;i++){const a=i/10*PI*2;c.beginPath();c.moveTo(w/2,h*.45);c.lineTo(w/2+Math.cos(a)*w,h*.45+Math.sin(a)*w);c.stroke()}for(const r of [.13,.3])c.beginPath(),c.arc(w/2,h*.45,w*r,0,7),c.stroke()}),30,0);
   // 柱子上的眼睛螢幕
-  eye={c:document.createElement('canvas')};eye.c.width=256;eye.c.height=128;eye.t=new THREE.CanvasTexture(eye.c);for(let i=0;i<7;i++){const a=PI*2*(i+.5)/7,m=new THREE.Mesh(new THREE.PlaneGeometry(.74,.42),new THREE.MeshBasicMaterial({map:eye.t}));m.position.set(18+Math.sin(a)*.945,2.68,11.5+Math.cos(a)*.945);m.rotation.y=a;scene.add(m)}
-  mon={c:document.createElement('canvas'),on:false};mon.c.width=512;mon.c.height=160;mon.t=new THREE.CanvasTexture(mon.c);for(let r=0;r<2;r++){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.82,.52),new THREE.MeshBasicMaterial({map:mon.t}));m.position.set(4.5,1.33+r*.72,1.015-r*.1);scene.add(m)}drawMon(false);
+  eye={c:document.createElement('canvas')};eye.c.width=256;eye.c.height=128;eye.t=new THREE.CanvasTexture(eye.c);for(let i=0;i<7;i++){const a=PI*2*(i+.5)/7,m=new THREE.Mesh(new THREE.PlaneGeometry(.74,.42),new THREE.MeshBasicMaterial({map:eye.t}));m.position.set(18+Math.sin(a)*.945,2.68,11.5+Math.cos(a)*.945);m.rotation.y=a;grp(0).add(m)}
+  mon={c:document.createElement('canvas'),on:false};mon.c.width=512;mon.c.height=160;mon.t=new THREE.CanvasTexture(mon.c);for(let r=0;r<2;r++){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.82,.52),new THREE.MeshBasicMaterial({map:mon.t}));m.position.set(4.5,1.33+r*.72,1.015-r*.1);grp(0).add(m)}drawMon(false);
   // 燈與光束
-  const lamp=(x,z,col,a,r)=>F.lit(x,z,r,col,a);
+  const lamp=(x,z,col,a,r)=>F[floorOf(z)].lit(x,z,r,col,a);World2.lights(lamp);
+  World2.props({Bld,B,obj,chair:(x,z,c)=>0,shelf:(bb,x,z,w,ry)=>{const o=b;b=bb;shelf(x,z,w,ry||0);b=o},plane,add:(k,m)=>grp(k).add(m),THREE,block});
   lamp(3,17.6,'255,214,150',.34,3.2);lamp(9,17.6,'255,214,150',.34,3.2);lamp(15,17.6,'255,214,150',.34,3.2);lamp(21,17.6,'200,150,255',.36,3.2);
   for(const x of [4,11,25,32])lamp(x,11.5,'255,238,200',.32,4);lamp(18,11.5,'255,120,90',.34,4);lamp(14,4,'255,205,120',.45,4);lamp(22.5,4,'255,255,255',.4,4);lamp(32,2.6,'255,190,90',.55,3.6);lamp(29,20,'255,220,150',.4,4.4);lamp(41.5,11.6,'255,140,70',.5,3.2);lamp(4.5,2.6,'110,220,255',.42,3.6);
   // 光束：同一扇窗切成幾片薄光，左右羽化、往地面淡出；牆降下時一起消失
   const sc=document.createElement('canvas');sc.width=64;sc.height=64;const sg=sc.getContext('2d'),im=sg.createImageData(64,64);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const u=x/63,v=y/63,e=Math.min(1,Math.min(u,1-u)/.22),f=e*e*(3-2*e)*(1-.92*v)*Math.min(1,v/.04+.3);im.data.set([214,230,255,255*f],(y*64+x)*4)}sg.putImageData(im,0,0);const st2=new THREE.CanvasTexture(sc);
   for(const [x,z,k] of WINS){const P=[],U=[],I=[],n=6;for(let i=0;i<n;i++){const y=WY0+(WY1-WY0)*i/(n-1),o=P.length/3,z0=z+.56;P.push(x-WHW,y,z0,x+WHW,y,z0,x+WHW+k*y,.02,z0+LZ*y,x-WHW+k*y,.02,z0+LZ*y);U.push(0,1,1,1,1,0,0,0);I.push(o,o+1,o+2,o,o+2,o+3)}
     const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);
-    const m=new THREE.Mesh(q,new THREE.MeshBasicMaterial({map:st2,transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));scene.add(m);const w=walls.find(w=>Math.abs(w.x-x)<=w.hw+.02&&Math.abs(w.z-z)<=w.hd+.02);if(w)(w.beam=w.beam||[]).push(m)}
+    const m=new THREE.Mesh(q,new THREE.MeshBasicMaterial({map:st2,transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));grp(gk(z)).add(m);const w=walls.find(w=>Math.abs(w.x-x)<=w.hw+.02&&Math.abs(w.z-z)<=w.hd+.02);if(w)(w.beam=w.beam||[]).push(m)}
 }
 let eye,mon;
 function drawEye(t,mood){const c=eye.c.getContext('2d');c.fillStyle='#180f22';c.fillRect(0,0,256,128);const col=mood>2?'#ff3d4f':'#ff9a5a';c.strokeStyle=col;c.lineWidth=7;const o=(t%5.3)<.14?.08:1;c.beginPath();c.moveTo(34,64);c.quadraticCurveTo(128,64-62*o,222,64);c.quadraticCurveTo(128,64+62*o,34,64);c.stroke();if(o>.5){c.fillStyle=col;c.beginPath();c.arc(128+Math.sin(t*.6)*26,64,19,0,7);c.fill();c.fillStyle='#180f22';c.beginPath();c.arc(128+Math.sin(t*.6)*26,64,8,0,7);c.fill()}c.fillStyle='rgba(0,0,0,.22)';for(let y=(t*20)%6;y<128;y+=6)c.fillRect(0,y,256,2);eye.t.needsUpdate=true}
 function drawMon(on){mon.on=on;const c=mon.c.getContext('2d');for(let i=0;i<5;i++){const x=i*102.4;c.fillStyle=on?['#2c6e86','#35608f','#2f7f78','#4a5c96','#2c6e86'][i]:'#0d1428';c.fillRect(x+3,6,96,148);if(on){c.fillStyle='rgba(190,245,255,.85)';c.fillRect(x+12,18,30,5);c.strokeStyle='rgba(190,245,255,.6)';c.lineWidth=3;c.strokeRect(x+18+i*2,50,56,60);c.beginPath();c.moveTo(x+6,140);c.lineTo(x+40,100);c.lineTo(x+94,130);c.stroke()}else{c.fillStyle='#ff5a4f';c.fillRect(x+80,138,8,6)}}mon.t.needsUpdate=true}
 /* ===== 建立 ===== */
 let motes;
-function init(scene){scene.background=new THREE.Color('#121a30');scene.fog=new THREE.Fog('#121a30',20,42);
-  buildWalls(scene);buildDoors(scene);const F=floorTex();props(scene,F);
-  const t=new THREE.CanvasTexture(F.cv);t.anisotropy=8;t.generateMipmaps=true;const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:t}));fl.rotation.x=-PI/2;fl.position.set(W/2-.5,0,H/2-.5);scene.add(fl);
-  const n=260,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=Math.random()*W;p[i*3+1]=Math.random()*3;p[i*3+2]=Math.random()*H}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(p,3));motes=new THREE.Points(q,new THREE.PointsMaterial({color:0xfff2d8,size:.035,transparent:true,opacity:.55,depthWrite:false}));scene.add(motes);
+function init(scene){scn=scene;scene.background=new THREE.Color('#121a30');scene.fog=new THREE.Fog('#121a30',20,42);
+  for(const k of [0,1,2,'slope','festival','school'])scene.add(grp(k));
+  buildWalls(scene);buildDoors(scene);const F=[0,1,2,3].map(f=>floorTex(f));props(scene,F);
+  F.forEach((f,i)=>{const t=new THREE.CanvasTexture(f.cv);t.anisotropy=8;const h=f.cv.height/40,z0=i*FH+(i===3?3:0);const fl=new THREE.Mesh(new THREE.PlaneGeometry(i===3?13:W,h),new THREE.MeshBasicMaterial({map:t}));if(i===3){t.repeat.set(13/W,1);t.offset.set(32/W,0)}fl.rotation.x=-PI/2;fl.position.set(i===3?38:W/2-.5,0,z0+h/2-.5);grp(i===3?'school':i).add(fl)});
+  const n=260,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=Math.random()*W;p[i*3+1]=Math.random()*3;p[i*3+2]=Math.random()*24}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(p,3));motes=new THREE.Points(q,new THREE.PointsMaterial({color:0xfff2d8,size:.035,transparent:true,opacity:.55,depthWrite:false}));scene.add(motes);
   for(const k in OBJ)OBJ[k].done=false}
+let cur=0;const setFloor=z=>{const f=floorOf(z);let k=f;if(f===3)k=Object.keys(World2.floor3).reduce((a,b)=>Math.abs(World2.floor3[a][0]-setFloor.x)<Math.abs(World2.floor3[b][0]-setFloor.x)?a:b);if(k===cur)return;cur=k;for(const i in FG)FG[i].visible=String(k)===i;const q=World2.SKY[k];scn.background.set(q[0]);scn.fog.color.set(q[0]);scn.fog.near=q[1];scn.fog.far=q[2];motes.position.z=typeof k==='number'?k*FH:FH*3;motes.visible=k!=='festival'};let scn;
 let et=0;
 function tick(dt,t,px,pz,cam,mood){tickDoors(dt);const dx=cam.x-px,dz=cam.z-pz,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
-  for(const w of walls){const ex=w.x-px,ez=w.z-pz,ext=w.hw*Math.abs(ux)+w.hd*Math.abs(uz),d=ex*ux+ez*uz,side=Math.abs(-ex*uz+ez*ux)-(w.hw*Math.abs(uz)+w.hd*Math.abs(ux));const low=d+ext>.75&&d-ext<11&&side<9&&(d>.55);const tg=low?.13:1;w.s+=(tg-w.s)*Math.min(1,dt*9);w.m.scale.y=w.s;if(w.beam)for(const b of w.beam){b.material.opacity=.05*Math.max(0,(w.s-.4)/.6);b.visible=w.s>.42}}
+  const cf=floorOf(pz);setFloor.x=px;setFloor(pz);for(const w of walls){if(floorOf(w.z)!==cf)continue;const ex=w.x-px,ez=w.z-pz,ext=w.hw*Math.abs(ux)+w.hd*Math.abs(uz),d=ex*ux+ez*uz,side=Math.abs(-ex*uz+ez*ux)-(w.hw*Math.abs(uz)+w.hd*Math.abs(ux));const low=d+ext>.75&&d-ext<11&&side<9&&(d>.55);const tg=low?.13:1;w.s+=(tg-w.s)*Math.min(1,dt*9);w.m.scale.y=w.s;if(w.beam)for(const b of w.beam){b.material.opacity=.05*Math.max(0,(w.s-.4)/.6);b.visible=w.s>.42}}
   if(barM)barM.position.y=0;
   et+=dt;if(et>.08){et=0;drawEye(t,mood)}
   const a=motes.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*.05;if(y<0)y=3;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(t*.4+i)*dt*.04)}a.needsUpdate=true}
-return{W,H,ROOMS,DOORS,OBJ,walk,roomAt,path,los,init,tick,drawMon,Bld,doorAt,g}
+return{floorOf,get cur(){return cur},W,H,ROOMS,DOORS,OBJ,walk,roomAt,path,los,init,tick,drawMon,Bld,doorAt,g}
 })();

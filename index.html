@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>鳥籠裡的開學日</title>
-<meta name="claude:search" content="3D 日系動畫風的密室逃脫戀愛冒險遊戲，可在手機與電腦瀏覽器遊玩。操縱黑色長髮的少女在監獄地圖中點擊移動、調查物件、解開機關，與白髮青梅竹馬及其他五位少女對話或遠處觀察，依隱藏的關係與真相走向十種結局。視覺小說式對話、Three.js 賽璐璐渲染，可切換中文與日文。">
+<meta name="claude:search" content="3D 日系動畫風的密室逃脫戀愛冒險遊戲，可在手機與電腦瀏覽器遊玩。操縱黑色長髮的少女在監獄地圖中點擊移動、調查物件、解開機關，與白髮青梅竹馬及其他五位少女對話或遠處觀察，依隱藏的關係與真相走向十四種結局與後日談。視覺小說式對話、Three.js 賽璐璐渲染，可切換中文與日文。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
@@ -95,10 +95,18 @@ h1,h2,h3{font-family:var(--sf);font-weight:900;margin:0}
 .hint{text-wrap:balance;color:#5a668c;font-size:15px;margin:0 0 12px}
 .lg p{margin:0 0 10px;font-size:16px}.lg b{margin-right:8px}
 .en{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.en div{padding:14px;border-radius:14px;background:#e4e8f3;min-height:92px}.en .got{background:var(--ink);color:#fff}.en b{font-family:var(--sf);font-size:17px;display:block;line-height:1.35}.en span{font-size:14px;line-height:1.5;display:block;margin-top:4px}
+.en .got button{margin-top:10px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--red);color:#fff;font-weight:700;font-size:14px}
 .sl{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #dfe3ee}.sl span{flex:1;font-size:15px}.sl button{min-height:44px;padding:0 15px;border-radius:22px;background:#e4e8f3;font-weight:700;font-size:15px}
 .sl .sw{display:flex;align-items:center;gap:10px;background:none;padding:0 4px;font-size:16px}.sw i{width:56px;height:32px;border-radius:16px;background:#a3adc6;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:var(--red)}.sw[aria-checked=true] i::after{transform:translateX(24px)}
 .lgs button[aria-pressed=true]{background:var(--ink);color:#fff}
 /* 謎題 */
+.wr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:300px;margin:auto}.wr button{aspect-ratio:1;border-radius:10px;background:#323c5c;color:#8b97bb;padding:0;overflow:hidden}.wr button.on{color:#ffd84d}.wr svg{display:block;width:100%;height:100%}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:330px;margin:auto;padding:14px;border-radius:18px;background:#1f5a6c}.st button{aspect-ratio:1.25;border-radius:50%;background:#8f9c94}.st button.on{background:#ffd84d}
+.tv p{margin:0 0 8px;padding:12px 16px;border-radius:12px;background:#f2e8cc;text-align:left;font-size:17px}.tv b{display:inline-block;min-width:5.2em}
+.ckb{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:300px;margin:auto}.ckb button{min-height:46px;border-radius:12px;background:#e4e8f3;font-weight:700}
+.pt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px}.pt button{padding:4px 0;border-radius:12px;font-weight:700}.pt button.on{background:var(--ice)}.pt svg{display:block;width:100%}
+.pk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.pk button{height:132px;border-radius:0 0 10px 10px;background:#fff;box-shadow:inset 0 0 0 2px #1a2342;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-weight:700;font-size:15px}.pk button:active{background:var(--ice)}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:330px;margin:auto}.ph button{aspect-ratio:1;background-size:300% 300%}.ph button.on{outline:4px solid var(--red);outline-offset:-4px}
 #pz .bd{text-align:center;padding-bottom:26px}
 .lcd{font:700 44px/1 ui-monospace,monospace;letter-spacing:.35em;padding:18px 0 18px .35em;border-radius:14px;background:#14251f;color:#7ff0c0;margin-bottom:16px}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:auto}.kp button{height:58px;border-radius:14px;background:#e4e8f3;font-size:23px;font-weight:700}.kp button:active{background:var(--ice)}
@@ -130,14 +138,17 @@ h1,h2,h3{font-family:var(--sf);font-weight:900;margin:0}
 </style>
 <div id="title"><div class="bars"><i style="left:4%"></i><i class="w" style="left:15%"></i><i class="w" style="left:27%"></i><i style="left:50%"></i><i class="w" style="left:73%"></i><i class="w" style="left:85%"></i><i style="left:96%"></i><u></u></div><h1 data-i="鳥籠裡的開學日">鳥籠裡的開學日</h1><p id="tMsg">載入中…</p>
   <nav><button class="bt r" id="tCont" data-i="繼續" hidden>繼續</button><button class="bt r" id="tNew" data-i="開始" disabled>開始</button><button class="bt g" id="tEnd" data-i="結局收藏" disabled>結局收藏</button><button class="bt g" id="tSet" data-i="設定" disabled>設定</button></nav></div>
-<div id="end" hidden><small id="eN"></small><h2 id="eT"></h2><p id="eP"></p><div class="rw" style="margin:0"><button class="bt r" id="eB">回到大門前</button><button class="bt g" id="eH" data-i="標題畫面">標題畫面</button></div></div>
+<div id="end" hidden><small id="eN"></small><h2 id="eT"></h2><p id="eP"></p><div class="rw" style="margin:0"><button class="bt r" id="eA" hidden>看後日談</button><button class="bt r" id="eB">回到大門前</button><button class="bt g" id="eH" data-i="標題畫面">標題畫面</button></div></div>
 <div id="fade"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/models.js"></script>
+<script src="js/world2.js"></script>
 <script src="js/world.js"></script>
 <script src="js/story.js"></script>
+<script src="js/story2.js"></script>
 <script src="js/story.ja.js"></script>
+<script src="js/story2.ja.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/puzzles.js"></script>

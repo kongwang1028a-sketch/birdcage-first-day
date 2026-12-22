@@ -11,7 +11,7 @@ let fast=false;
 
 /* ===== 劇本解析 ===== */
 const SC={},LIST=[];
-(function parse(){let cur=null;for(const raw of STORY.split('\n')){if(!raw.trim())continue;if(raw.startsWith('# ')){const p=raw.slice(2).split(' | ').map(s=>s.trim()),k=(p[1]||'sub').split(' ');cur={id:p[0],kind:k[0],who:k[1]||'',cond:p[2]||'',once:p[3]==='once',ex:p[4]||'',lines:[]};SC[cur.id]=cur;LIST.push(cur)}else cur.lines.push([raw.length-raw.trimStart().length,raw.trim()])}
+(function parse(){let cur=null;for(const raw of (STORY+'\n'+STORY2).split('\n')){if(!raw.trim())continue;if(raw.startsWith('# ')){const p=raw.slice(2).split(' | ').map(s=>s.trim()),k=(p[1]||'sub').split(' ');cur={id:p[0],kind:k[0],who:k[1]||'',cond:p[2]||'',once:p[3]==='once',ex:p[4]||'',lines:[]};SC[cur.id]=cur;LIST.push(cur)}else cur.lines.push([raw.length-raw.trimStart().length,raw.trim()])}
  const tree=(L,i,ind)=>{const out=[];while(i<L.length&&L[i][0]>=ind){const [d,t]=L[i];let n;
    if(t.startsWith('- ')){const m=t.slice(2).match(/^(.*?)(?:\s\[(.+)\])?$/);n={k:'opt',t:m[1],c:m[2]||''}}
    else if(t.startsWith('@if '))n={k:'if',c:t.slice(4)};else if(t==='@else')n={k:'else'};else if(t.startsWith('@ ')){const a=t.slice(2).split(' ');n={k:'cmd',a}}
@@ -40,7 +40,7 @@ const dimS=new THREE.Scene(),dimC=new THREE.OrthographicCamera(-1,1,1,-1,0,1),di
 let VW=1,VH=1;function resize(){VW=wrap.clientWidth;VH=wrap.clientHeight;ren.setSize(VW,VH);cam.aspect=VW/VH;cam.updateProjectionMatrix();pC.aspect=VW/VH;pC.updateProjectionMatrix()}addEventListener('resize',resize);
 const shG=new THREE.CircleGeometry(.36,20),shM=new THREE.MeshBasicMaterial({color:0x101430,transparent:true,opacity:.34,depthWrite:false});
 const A={};// 世界中的角色
-const AMB={cellD:[.93,.88,1.05],chapel:[.98,.9,1.02],control:[.8,.95,1.1],library:[1.04,.98,.9],canteen:[1.04,.99,.93],laundry:[1.02,.95,.92],infirmary:[1.02,1.03,1.03]};
+const AMB={b_corr:[.82,.9,1],b_stair:[.82,.9,1],b_gen:[1.02,.9,.84],b_water:[.78,.94,1.04],b_zero:[.84,.82,1.04],b_arch:[1,.94,.84],b_clock:[.94,.86,1.04],c_corr:[1.03,.97,.9],c_stair:[1.03,.97,.9],c_office:[1.03,.95,.86],c_dorm:[.98,.95,1.05],c_tower:[.92,.9,1.08],slope:[1.05,1.02,1.02],festival:[1,.86,.8],school:[1.06,.97,.86],cellD:[.93,.88,1.05],chapel:[.98,.9,1.02],control:[.8,.95,1.1],library:[1.04,.98,.9],canteen:[1.04,.99,.93],laundry:[1.02,.95,.92],infirmary:[1.02,1.03,1.03]};
 function actor(id,x,z){const c=Chars.make(id);const s=new THREE.Mesh(shG,shM);s.rotation.x=-PI/2;s.position.y=.02;scene.add(c.g,s);return A[id]={id,c,s,x,z,r:0,tr:0,path:null,sp:id==='rin'?3.5:2.1,on:true,wt:0,spot:null,seat:null,y:0,pause:0}}
 let P;
 
@@ -53,6 +53,12 @@ const SPOT={
  reina:[[24,6,FS],[23,3,N],[30,18,Wt],[29,13,FS],[15,19,N],[28,20,FS,[27.4,20.2]]],
  ruri:[[14,13,FS],[14,18,E],[31,21,Wt],[20,10,Wt],[9,10,FS,[8.8,9.66]],[16,18,Wt,[16.7,18.4]]],
  yoruko:[[21,18,E],[16,10,FS],[33,12,Wt],[32,17,FS],[20,18,E,[19.35,18.6]],[27,10,FS,[27,9.66]]]};
+// 第三、四章：大家分散在新樓層
+const SPOT3={akane:[[31,45,FS],[29,41,N],[14,45,E]],tsumugi:[[12,49,N],[14,51,N],[20,45,FS]],reina:[[26,45,Wt],[39,46,FS],[13,49,FS]],ruri:[[32,39,E],[28,50,N],[24,45,FS]],yoruko:[[10,45,E],[22,50,N],[16,45,FS]]},
+ SPOT4={akane:[[31,75,FS],[28,76,E],[27,68,N]],tsumugi:[[27,82,E],[21,75,FS],[31,68,N]],reina:[[22,70,Wt],[14,75,E],[33,75,Wt]],ruri:[[25,75,FS],[10,71,N],[29,71,E]],yoruko:[[18,80,FS],[21,81,N],[16,75,Wt]]};
+const STAIR={'01':[39,21],'02':[42,21],'10':[42,48],'12':[42,48],'20':[39,78],'21':[39,78]},LAND={'01':[40,46],'21':[40,46],'10':[40,20],'20':[40,20],'02':[40,75],'12':[40,75]};
+// 跨樓層移動：先走到樓梯，再出現在另一層
+function goF(a,x,z){const f=World.floorOf(a.z),t=World.floorOf(z);if(f===t)return go(a,x,z);const s=STAIR[f+''+t],put=q=>{a.x=q[0];a.z=q[1];a.path=null;a.seat=null;a.c.g.position.set(q[0],0,q[1])};if(!s||f!==World.floorOf(P.z)&&t!==World.floorOf(P.z))return put([x,z]);if(f!==World.floorOf(P.z)||Math.hypot(a.x-s[0],a.z-s[1])<1.3||!World.path(a.x,a.z,...s).length){put(LAND[f+''+t]);return go(a,x,z)}go(a,...s)}
 const FIN={akane:[7,10,Wt],tsumugi:[8,13,Wt],reina:[10,10,Wt],ruri:[10,13,Wt],yoruko:[3,11,E]};
 const go=(a,x,z,near=0)=>{if(a.seat){a.seat=null}const p=World.path(a.x,a.z,x,z,near);a.path=p.length?p:null;a.goal=[x,z];return p};
 const turn=(a,x,z)=>{a.tr=Math.atan2(x-a.x,z-a.z)};
@@ -61,15 +67,17 @@ const mioTier=()=>{const m=S.v.mio;return m<20?0:m<40?1:m<60?2:3};
 const mioFollows=()=>S.f.c1done&&S.follow&&!obsOf('mio')&&!(S.ch===2&&S.f.film);
 const withMio=()=>A.mio&&A.mio.on&&dist(A.mio,P)<(S.ch===0?9:5.6);
 let obsAct=[];const obsOf=id=>obsAct.find(o=>o.ids.includes(id));
-function scanObs(){obsAct=obsAct.filter(o=>!S.seen[o.sc.id]&&test(o.sc.cond));for(const sc of LIST){if(sc.kind!=='obs'||S.seen[sc.id]||obsAct.some(o=>o.sc===sc)||!test(sc.cond))continue;const ids=sc.who.split('+');if(ids.some(i=>obsOf(i)))continue;const sp=sc.ex.split(';').map(s=>s.split(',').map(Number));obsAct.push({sc,ids,sp,ready:false});ids.forEach((id,k)=>{const a=A[id];a.seat=null;a.spot=null;go(a,...sp[k])})}}
+function scanObs(){obsAct=obsAct.filter(o=>!S.seen[o.sc.id]&&test(o.sc.cond));for(const sc of LIST){if(sc.kind!=='obs'||S.seen[sc.id]||obsAct.some(o=>o.sc===sc)||!test(sc.cond))continue;const ids=sc.who.split('+');if(ids.some(i=>obsOf(i)))continue;const sp=sc.ex.split(';').map(s=>s.split(',').map(Number));obsAct.push({sc,ids,sp,ready:false});ids.forEach((id,k)=>{const a=A[id];a.seat=null;a.spot=null;goF(a,...sp[k])})}}
+function beside(){const a=A.mio;for(const [i,j] of [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1]])if(World.walk(Math.round(P.x)+i,Math.round(P.z)+j)){a.x=Math.round(P.x)+i;a.z=Math.round(P.z)+j;break}a.path=null;a.seat=null;a.c.g.position.set(a.x,0,a.z)}
 function stepNPC(a,dt){if(!a.on)return;const o=obsOf(a.id);
   if(a.path&&a.path.length)return;
-  if(o){const k=o.ids.indexOf(a.id),s=o.sp[k];if(Math.hypot(a.x-s[0],a.z-s[1])>.6){go(a,...s);return}const q=o.ids[1-k];if(q)turn(a,A[q].x,A[q].z);else a.tr=PI;return}
+  if(o){const k=o.ids.indexOf(a.id),s=o.sp[k];if(Math.hypot(a.x-s[0],a.z-s[1])>.6){goF(a,...s);return}const q=o.ids[1-k];if(q)turn(a,A[q].x,A[q].z);else a.tr=PI;return}
   if(a.id==='mio'){if(S.ch===2&&S.f.film){if(Math.hypot(a.x-33,a.z-6)>1&&World.DOORS.chapel.open)go(a,33,6);return}
+    if(mioFollows()&&World.floorOf(a.z)!==World.floorOf(P.z)){beside();return}
     if(mioFollows()){const d=[4.4,2.7,1.7,1.25][mioTier()],q=dist(a,P);if(q>d+.7)go(a,P.x,P.z,d);else if(q<6)turn(a,P.x,P.z);return}if(S.ch>0){return}}
-  if(S.ch===3&&FIN[a.id]){const s=FIN[a.id];if(Math.hypot(a.x-s[0],a.z-s[1])>.6)go(a,s[0],s[1]);else a.tr=s[2];return}
+  if(S.ch===5&&FIN[a.id]){const s=FIN[a.id];if(Math.hypot(a.x-s[0],a.z-s[1])>.6)goF(a,s[0],s[1]);else a.tr=s[2];return}
   a.wt-=dt;if(a.spot&&!a.seat&&a.spot[3]&&a.wt>0){a.seat=a.spot[3];a.tr=a.spot[2]}else if(a.spot&&a.wt>0&&!a.greet)a.tr=a.spot[2];
-  if(a.wt<=0){a.greet=false;const L=SPOT[a.id];let s=L[Math.floor(Math.random()*L.length)];if(NPCS.some(i=>i!==a.id&&A[i].spot&&Math.hypot(A[i].spot[0]-s[0],A[i].spot[1]-s[1])<1.3))return void(a.wt=.5);a.spot=s;a.seat=null;a.wt=11+Math.random()*16;go(a,s[0],s[1])}}
+  if(a.wt<=0){a.greet=false;const L=(S.ch===3&&S.f.b1in&&SPOT3[a.id]||S.ch===4&&S.f.c4done&&SPOT4[a.id]||SPOT[a.id]);let s=L[Math.floor(Math.random()*L.length)];if(NPCS.some(i=>i!==a.id&&A[i].spot&&Math.hypot(A[i].spot[0]-s[0],A[i].spot[1]-s[1])<1.3))return void(a.wt=.5);a.spot=s;a.seat=null;a.wt=11+Math.random()*16;goF(a,s[0],s[1])}}
 function moveA(a,dt){let mv=false;if(a.path&&a.path.length&&!a.seat){let sp=a.sp;if(a.id==='mio'&&mioFollows())sp=dist(a,P)>5?3.9:3.0;const [x,z]=a.path[0],dx=x-a.x,dz=z-a.z,l=Math.hypot(dx,dz),st=sp*dt;a.tr=Math.atan2(dx,dz);if(l<=st){a.x=x;a.z=z;a.path.shift();if(!a.path.length)a.path=null}else{a.x+=dx/l*st;a.z+=dz/l*st}mv=true}
   let gx=a.x,gz=a.z;if(a.seat){gx=a.seat[0];gz=a.seat[1]}const g=a.c.g;if(a.on){g.position.x+=(gx-g.position.x)*(a.seat?Math.min(1,dt*6):1);g.position.z+=(gz-g.position.z)*(a.seat?Math.min(1,dt*6):1)}
   let d=a.tr-a.r;d=Math.atan2(Math.sin(d),Math.cos(d));a.r+=d*Math.min(1,dt*11);g.rotation.y=a.r;a.s.position.x=g.position.x;a.s.position.z=g.position.z;g.visible=a.s.visible=a.on;
@@ -77,14 +85,17 @@ function moveA(a,dt){let mv=false;if(a.path&&a.path.length&&!a.seat){let sp=a.sp
   if(a.on)a.c.update(dt,a.sp/2.6);if(a===P&&mv){a.ft=(a.ft||0)+dt;if(a.ft>.34){a.ft=0;Sfx.play('step')}}}
 
 /* ===== 對話演出 ===== */
-const PT={};let cast=[],busy=0,seqEnd=null,auto=false,skip=false,log=[],camF=null;
-function portrait(id){if(!PT[id]){const c=Chars.make(id,{portrait:true});c.g.visible=false;c.px=0;c.k=0;pS.add(c.g);PT[id]=c}return PT[id]}
+const PT={},DR={},AC={};let cast=[],busy=0,seqEnd=null,auto=false,skip=false,log=[],camF=null;
+const key=id=>id+(DR[id]||'');
+function portrait(id){const q=key(id);if(!PT[q]){const c=Chars.make(q,{portrait:true});c.g.visible=false;c.px=0;c.k=0;c.who=id;pS.add(c.g);PT[q]=c}return PT[q]}
+// 換裝：''=制服、_s=沒有囚犯臂章的制服、_y=浴衣
+function dress(id,s){for(const i of id==='all'?Object.keys(NAME):[id]){if((DR[i]||'')===s)continue;AC[key(i)]=A[i].c;DR[i]=s;const c=AC[key(i)]||(AC[key(i)]=Chars.make(key(i)));scene.remove(A[i].c.g);c.g.position.copy(A[i].c.g.position);scene.add(c.g);A[i].c=c}}
 function stage(id,e){if(!cast.includes(id)){cast.push(id);if(cast.length>2){const i=cast.findIndex((c,j)=>j<cast.length-1&&(c!=='rin'||cast.length>3));cast.splice(Math.max(0,i),1)}const c=portrait(id);c.k=0;c.pose=Chars.LOOK[id].pose}
   for(const i of cast){const c=portrait(i);c.act=i===id;if(i===id)c.setExpr(e)}
   const c=portrait(id);const ps={shy:'heart',cry:'heart',think:'chin'}[e];c.pose=ps||(id==='akane'&&e==='sad'?'clasp':Chars.LOOK[id].pose);if(A[id])A[id].c.setExpr(e)}
 function unstage(){cast=[];for(const i in PT)PT[i].talk=false;for(const i in A)A[i].c.setExpr('normal')}
 function tickPT(dt){const n=cast.length,ord=[...cast].sort((a,b)=>(b==='rin')-(a==='rin')),w=Math.min(2.15,VW/VH*3.1);
-  for(const id in PT){const c=PT[id],i=ord.indexOf(id),on=i>=0;c.k+=((on?1:0)-c.k)*Math.min(1,dt*9);c.g.visible=c.k>.03&&on;if(!on){c.k=0;continue}const tx=n<2?0:(i?1:-1)*w;if(c.k<.12)c.px=tx+(tx>=0?1.2:-1.2);c.px+=(tx-c.px)*Math.min(1,dt*9);
+  for(const id in PT){const c=PT[id],i=key(c.who)===id?ord.indexOf(c.who):-1,on=i>=0;c.k+=((on?1:0)-c.k)*Math.min(1,dt*9);c.g.visible=c.k>.03&&on;if(!on){c.k=0;continue}const tx=n<2?0:(i?1:-1)*w;if(c.k<.12)c.px=tx+(tx>=0?1.2:-1.2);c.px+=(tx-c.px)*Math.min(1,dt*9);
     const a=c.act?1:.62,q=c.uni.amb.value;q.r+=(a-q.r)*Math.min(1,dt*10);q.g+=(a-q.g)*Math.min(1,dt*10);q.b+=(a*1.02-q.b)*Math.min(1,dt*10);c.g.position.set(c.px,(c.act?.06:-.12),c.act?.8:-.8);c.g.rotation.y=n<2?.12:(i?-.34:.34);c.update(dt)}
   pC.position.set(0,7.75,0);const H=VH<560?11.2:12.6;pC.position.z=H/2/Math.tan(pC.fov*PI/360);pC.lookAt(0,7.75,0)}
 let tap=null;const onTap=()=>{if(tap){const t=tap;tap=null;t()}};
@@ -95,7 +106,7 @@ $('vAuto').onclick=()=>{auto=!auto;$('vAuto').classList.toggle('on',auto);if(aut
 async function line(kind,who,e,text){$('vn').hidden=false;const b=$('box');b.hidden=false;b.className=kind==='nar'?'nar':kind==='inn'?'inn':who==='pa'?'pa':'';const w=$('who');w.hidden=kind==='nar';if(kind!=='nar'){w.textContent=who==='pa'?t('廣播'):who==='rin'?t('凜'):knows(who)?nm_(who):t('？？？');w.style.background=TINT[who]}
   if(kind==='say'&&who!=='pa')stage(who,e);else for(const i of cast)portrait(i).act=kind==='inn'&&i==='rin';
   log.push([kind==='nar'?'':who==='pa'?t('廣播'):NAME[who]?nm_(who):'',text]);if(log.length>120)log.shift();
-  const p=$('txt'),ch=[...text];$('next').hidden=true;const c=kind==='say'&&PT[who];if(c)c.talk=true;
+  const p=$('txt'),ch=[...text];$('next').hidden=true;const c=kind==='say'&&who!=='pa'&&PT[key(who)];if(c)c.talk=true;
   if(!(skip||fast)){let cut=false;p.textContent='';tap=()=>{cut=true};for(let i=0;i<ch.length;i++){if(cut||skip)break;p.textContent+=ch[i];if(kind==='say'&&i%3===0&&VOICE[who])Sfx.play('blip',VOICE[who]*(.95+Math.random()*.1));await wait('，。、…！？—'.includes(ch[i])?95:30)}}
   p.textContent=text;p.classList.add('done');if(c)c.talk=false;$('next').hidden=false;
   if(fast){await null;return}if(skip){await wait(45);return}
@@ -109,7 +120,7 @@ async function body(L){for(let i=0;i<L.length;i++){const n=L[i];
   else if(n.k==='opt'){const g=[n];while(L[i+1]&&L[i+1].k==='opt')g.push(L[++i]);const o=await choose(g);if(o)await body(o.b)}
   else if(n.k==='if'){const ok=test(n.c),el=L[i+1]&&L[i+1].k==='else'?L[++i]:null;if(ok)await body(n.b);else if(el)await body(el.b)}
   else if(n.k==='cmd')await cmd(n.a)}}
-const pzOK={keypad:'keypad_ok',books:'books_ok',valves:'valve_ok',rings:'med_ok',breaker:'breaker_ok'};let partner=null;
+const pzOK={wires:'wires_ok',steps:'steps_ok',liar:'liar_ok',clock:'clock_ok',pots:'pots_ok',piano:'piano_ok',photo:'photo_ok',bell:'bell_ok',keypad:'keypad_ok',books:'books_ok',valves:'valve_ok',rings:'med_ok',breaker:'breaker_ok'};let partner=null;
 async function cmd(a){const [c,x,...r]=a;
   if(/^[+-]\w+$/.test(c)){const k=c.slice(1);if(k in S.v)S.v[k]=clamp(S.v[k]+(c[0]==='+'?1:-1)*+x,0,100);return}
   switch(c){case 'item':if(!S.it.includes(x)){S.it.push(x);toast(t('取得：')+t(ITEMS[x][0]));Sfx.play('pick');dot(1)}break;case 'drop':S.it=S.it.filter(i=>i!==x);break;
@@ -117,20 +128,25 @@ async function cmd(a){const [c,x,...r]=a;
    case 'open':S.doors[x]=1;World.DOORS[x].open=1;Sfx.play('unlock');break;case 'close':S.doors[x]=0;World.DOORS[x].open=0;break;
    case 'goto':await runBody(x);break;case 'exit':throw new Exit();case 'sfx':Sfx.play(x);break;case 'bgm':Sfx.bgm(x);break;
    case 'fade':$('box').hidden=true;unstage();$('fade').classList.add('on');await wait(560);snapCam=true;$('fade').classList.remove('on');await wait(260);break;
-   case 'at':{const [px,pz]=r.length?r[0].split(',').map(Number):[P.x,P.z],o=A[x];o.x=px;o.z=pz;o.path=null;o.seat=null;o.spot=null;o.wt=5;o.on=true;o.c.g.position.set(px,0,pz);if(x!=='rin')turn(o,P.x,P.z);break}
+   case 'at':{const [px,pz]=r.length?r[0].split(',').map(Number):[P.x,P.z],o=A[x];o.x=px;o.z=pz;o.path=null;o.seat=null;o.spot=null;o.wt=5;o.on=true;o.c.g.position.set(px,0,pz);if(x!=='rin')turn(o,P.x,P.z);else{o.kb=0;snapCam=true}break}
+   case 'face':{const [px,pz]=r[0].split(',').map(Number);turn(A[x],px,pz);A[x].spot=[A[x].x,A[x].z,A[x].tr];A[x].wt=9;break}
+   case 'off':(x==='all'?NPCS:[x]).forEach(i=>A[i].on=false);break;case 'dress':dress(x,r[0]?'_'+r[0]:'');break;
+   case 'stairs':{$('box').hidden=true;unstage();$('fade').classList.add('on');await wait(480);const f={b1:1,f1:0,f2:2}[x],q=LAND[World.floorOf(P.z)+''+f];P.x=q[0];P.z=q[1];P.path=null;P.c.g.position.set(q[0],0,q[1]);if(mioFollows())beside();snapCam=true;await wait(120);$('fade').classList.remove('on');break}
    case 'note':{const q=[x,...r].join(' ');if(!S.notes.includes(q)){S.notes.push(q);dot(1)}break}
-   case 'puzzle':{hideVN();const ctx={alert(){S.alert++;toast(t('遠處的鐘，敲了一下。'));Sfx.play('bell')},bond:partner?S.v[partner]:-1,partner};const ok=autoPz||await Puzzles[x](ctx);if(ok&&pzOK[x]){S.f['pz_'+x]=1;await runBody(pzOK[x])}break}
+   case 'puzzle':{hideVN();const ctx={alert(){S.alert++;toast(t('遠處的鐘，敲了一下。'));Sfx.play('bell')},bond:partner?S.v[partner]:x==='steps'?S.v[S.f.t_akane?'akane':S.f.t_reina?'reina':'mio']:-1,partner};const ok=autoPz||await Puzzles[x](ctx);if(ok&&pzOK[x]){S.f['pz_'+x]=1;await runBody(pzOK[x])}break}
    case 'end':ending=x;throw new Exit()}}
 let ending=null,autoPz=false;
-async function runBody(id){const s=SC[id];if(!s)throw Error('no scene '+id);S.seen[id]=1;if(id.startsWith('fin_'))partner=NPCS.includes(id.slice(4))?id.slice(4):{fin_true:'mio',fin_side:'mio'}[id]||null;await body(s.body);if(id.startsWith('fin_')&&SC[id+'2'])await runBody(id+'2')}
+async function runBody(id){const s=SC[id];if(!s)throw Error('no scene '+id);S.seen[id]=1;if(id.startsWith('fin_'))partner=NPCS.includes(id.slice(4))?id.slice(4):{fin_true:'mio',fin_side:'mio',fin_letters:'mio'}[id]||null;await body(s.body);if(id.startsWith('fin_')&&SC[id+'2'])await runBody(id+'2')}
 const hideVN=()=>{$('vn').hidden=true;$('ch').innerHTML='';unstage()};
 async function run(id,opt={}){if(busy)return;busy=1;$('hud').hidden=true;P.path=null;P.want=null;P.kb=0;camF=opt.cam||null;$('vn').classList.toggle('look',!!opt.look);const c=SC[id];
   try{await runBody(id)}catch(e){if(!(e instanceof Exit))console.error(id,e)}
   setSkip(false);hideVN();camF=null;$('vn').classList.remove('look');busy=0;
+  if(after)return after();
   if(ending){const e=ending;ending=null;return showEnd(e)}
   if(S.alert>=5&&S.ch<3){S.alert=0;busy=0;return run('loop')}
   $('hud').hidden=false;save();lastTalk=performance.now();scanObs();
-  const a=LIST.find(s=>s.kind==='auto'&&!(s.once&&S.seen[s.id])&&test(s.cond));if(a)return run(a.id)}
+  return autoRun()}
+const autoRun=()=>{const a=LIST.find(s=>s.kind==='auto'&&!(s.once&&S.seen[s.id])&&test(s.cond));if(a)return run(a.id)};let after=null;
 let lastTalk=0;
 const rot={};
 function pickScene(kind,who){const L=LIST.filter(s=>s.kind===kind&&s.who===who&&!(s.once&&S.seen[s.id])&&test(s.cond));return L.find(s=>s.once)||L[0]||null}
@@ -174,7 +190,10 @@ $('act').onclick=()=>{if(near&&active()){P.path=null;near[0]==='o'?touch(near[1]
 $('call').onclick=()=>{S.follow=!S.follow;bubble(A.mio,t(S.follow?['……嗯。','來了。','嗯，我在。','這就來。……凜。'][mioTier()]:['……好。','我知道了。','不要太久喔。','會回來接我嗎？……開玩笑的。'][mioTier()]))};
 function goal(){return t(goalZ(),{n:['badge1','badge2','badge3'].filter(k=>S.f[k]).length})}
 function goalZ(){const f=S.f,b=['badge1','badge2','badge3'].filter(k=>f[k]).length;if(S.ch===0)return S.it.includes('charm7')&&S.it.includes('charm24')?'解開牢門的電子鎖':f.s_bag?'向澪問御守的事':'調查牢房，找出四位數密碼';
-  if(S.ch===1)return b<3?'找出三枚徽章（已有 {n} 枚）':'把三枚徽章嵌進出口大門';if(S.ch===2)return !f.ctrl_open?'打開監控室的門':!f.pw_ok?'恢復監控室的電力':!f.film?'查看監視器主控台':'前往告解室';return'到出口大門，決定如何離開'}
+  if(S.ch===1)return b<3?'找出三枚徽章（已有 {n} 枚）':'把三枚徽章嵌進出口大門';if(S.ch===2)return !f.ctrl_open?'打開監控室的門':!f.pw_ok?'恢復監控室的電力':!f.film?'查看監視器主控台':'前往告解室';
+  if(S.ch===3)return !f.b1in?'從鍋爐房旁的樓梯下到地下':!f.b_power?'恢復地下的電力':!f.w_done?'穿過舊水道，找到牢房的鑰匙':!f.zero?'打開零號牢房':!f.l_done?'在舊檔案庫查清五十年前的事':'讓停住的大鐘重新走動';
+  if(S.ch===4)return !(f.sheet1&&f.sheet2)?'在寢室和溫室找齊兩張樂譜':!f.p_done?'在音樂室彈出完整的旋律':!f.ph_done?'調查院長室':!f.trial?'前往舊教室':!f.b_done?'登上鐘塔，敲響開籠鐘':'';
+  return'到出口大門，決定如何離開'}
 function bubble(a,s){if(a.say)a.say.remove();const e=document.createElement('div');e.className='say';e.textContent=s;tags.append(e);a.say=e;a.sayT=performance.now()+3600}
 let bkT=8;function barks(dt){if(!active())return;bkT-=dt;if(bkT>0)return;bkT=9+Math.random()*9;const L=NPCS.filter(i=>A[i].on&&dist(A[i],P)<5.5&&!A[i].say&&World.los(P.x,P.z,A[i].x,A[i].z));if(!L.length||S.ch<1)return;const id=L[Math.floor(Math.random()*L.length)],s=LIST.find(s=>s.kind==='bark'&&s.who===id&&test(s.cond));if(s)bubble(A[id],tx(s.body[Math.floor(Math.random()*s.body.length)],id))}
 function toast(s,ms=2800){const d=document.createElement('div');d.textContent=s;$('toast').append(d);setTimeout(()=>d.remove(),ms)}
@@ -190,7 +209,7 @@ let tab='n';function notes(k){tab=k||tab;dot(0);const T=[['n','線索'],['p','�
   book(t('凜的手記'),h);$('bkB').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>notes(b.dataset.t));$('bkB').querySelectorAll('[data-c]').forEach(e=>e.append(thumb(e.dataset.c)))}
 $('bNote').onclick=()=>notes();
 function showLog(){book(t('對話紀錄'),'<div class="lg">'+log.map(([w,q])=>`<p>${w?`<b>${esc(w)}</b>`:''}${esc(q)}</p>`).join('')+'</div>');$('bkB').scrollTop=1e6}
-const CHN=['序章　開學日','第一章　七名囚犯','第二章　罪狀','終章　門'];const lab=s=>s?`${t(CHN[s.ch])}<br><span class="hint">${new Date(s.at).toLocaleString(LANG==='ja'?'ja-JP':'zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>`:t('空白');
+const CHN=['序章　開學日','第一章　七名囚犯','第二章　罪狀','第三章　籠中的籠','第四章　最高的窗','終章　門'];const lab=s=>s?`${t(CHN[s.ch])}<br><span class="hint">${new Date(s.at).toLocaleString(LANG==='ja'?'ja-JP':'zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>`:t('空白');
 const sw=(id,q,v)=>`<div class="sl"><span id="${id}T">${t(q)}</span><button class="sw" id="${id}" role="switch" aria-checked="${v}" aria-labelledby="${id}T"><i></i><b>${t(v?'開':'關')}</b></button></div>`,soundRows=()=>`<div class="sl lgs"><span>語言／言語</span>${[['zh','中文'],['ja','日本語']].map(q=>`<button data-lg="${q[0]}" lang="${q[0]==='ja'?'ja':'zh-Hant'}" aria-pressed="${LANG===q[0]}">${q[1]}</button>`).join('')}</div>`+sw('mM','音樂',Sfx.music)+sw('mS','音效',Sfx.sfx);
 function setLang(l){ls.set('-lang',l);applyLang(l);for(const k in mk){mk[k].remove();delete mk[k]}for(const k in ey){ey[k].remove();delete ey[k]}for(const i in A)if(A[i].say){A[i].say.remove();A[i].say=null}}
 function wireSound(re){$('bkB').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lg);Sfx.play('tap');re()});const f=(id,get,set)=>$(id).onclick=()=>{set(!get());const b=$(id),v=get();b.setAttribute('aria-checked',v);b.lastChild.textContent=t(v?'開':'關');ls.set('-snd2',{music:Sfx.music,sfx:Sfx.sfx});Sfx.play('tap')};f('mM',()=>Sfx.music,v=>Sfx.setMusic(v));f('mS',()=>Sfx.sfx,v=>Sfx.setSfx(v))}
@@ -199,19 +218,22 @@ function menu(){book(t('選單'),soundRows()+[1,2,3].map(i=>{const s=ls.get('-s'
   wireSound(menu);$('mE').onclick=ends;$('mT').onclick=()=>{save();$('bk').hidden=true;title()};
   $('bkB').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ls.set('-s'+b.dataset.s,snap())?toast(t('已儲存')):toast(t('這個瀏覽器無法儲存'));menu()});$('bkB').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const s=ls.get('-s'+b.dataset.l);if(s){$('bk').hidden=true;load(s)}})}
 $('bSet').onclick=menu;
-function ends(){const g=ls.get('-end')||{};book(t('結局收藏'),'<p class="hint">'+Object.keys(g).length+' / '+Object.keys(ENDINGS).length+'</p><div class="en">'+Object.entries(ENDINGS).map(([k,e])=>g[k]?`<div class="got"><b>${t(e[0])}</b><span>${t(e[1])}</span></div>`:`<div><b>${t('？？？')}</b><span>${t('還沒有走到的結尾')}</span></div>`).join('')+'</div>')}
+function ends(){const g=ls.get('-end')||{};book(t('結局收藏'),'<p class="hint">'+Object.keys(g).length+' / '+Object.keys(ENDINGS).length+'</p><div class="en">'+Object.entries(ENDINGS).map(([k,e])=>g[k]?`<div class="got"><b>${t(e[0])}</b><span>${t(e[1])}</span>${SC['af_'+k]?`<button data-af="${k}">${t('後日談')}</button>`:''}</div>`:`<div><b>${t('？？？')}</b><span>${t('還沒有走到的結尾')}</span></div>`).join('')+'</div>');$('bkB').querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{if(playing)save();epilogue(b.dataset.af)})}
 
 /* ===== 存檔 ===== */
 const snap=()=>{S.pos=[P.x,P.z];for(const i of NPCS)S.npc[i]=[A[i].x,A[i].z];S.at=Date.now();return JSON.parse(JSON.stringify(S))};
 function save(){if(playing&&!busy)ls.set('-auto',snap())}
-function load(s){S=Object.assign(fresh(),JSON.parse(JSON.stringify(s)));for(const k in World.DOORS)World.DOORS[k].open=k in S.doors?S.doors[k]:(k==='library'||k==='infirmary'?1:0);World.drawMon(!!S.f.monon);obsAct=[];
+function load(s){after=null;dress('all','');S=Object.assign(fresh(),JSON.parse(JSON.stringify(s)));for(const k in World.DOORS)World.DOORS[k].open=k in S.doors?S.doors[k]:World.DOORS[k].init;World.drawMon(!!S.f.monon);obsAct=[];
   const pl=(a,x,z)=>{Object.assign(a,{x,z,path:null,seat:null,spot:null,wt:Math.random()*3,want:null});a.c.g.position.set(x,0,z)};pl(P,...S.pos);const def={mio:[4,18],akane:[12,10],tsumugi:[12,5],reina:[24,5],ruri:[20,10],yoruko:[16,10]};for(const i of NPCS){pl(A[i],...(S.npc[i]||def[i]));A[i].on=i==='mio'||S.ch>0}
-  if(S.ch===0)A.mio.spot=[4,18,Wt,[4.7,18.4]],A.mio.wt=99;log=[];snapCam=true;yaw=0;playing=true;tMode=false;hideVN();$('title').hidden=true;$('end').hidden=true;$('hud').hidden=false;Sfx.bgm(S.ch===0?'tense':S.ch===2?S.f.film?'sad':'tense':'calm');scanObs();
+  if(S.ch===0)A.mio.spot=[4,18,Wt,[4.7,18.4]],A.mio.wt=99;log=[];snapCam=true;yaw=0;playing=true;tMode=false;hideVN();$('title').hidden=true;$('end').hidden=true;$('hud').hidden=false;Sfx.bgm(S.ch===0||S.ch===3?'tense':S.ch===2?S.f.film?'sad':'tense':'calm');scanObs();
   const a=LIST.find(s=>s.kind==='auto'&&!(s.once&&S.seen[s.id])&&test(s.cond));if(a){run(a.id).then(()=>S.ch===0&&toast(t('點地板移動，點菱形標記調查。拖曳可以轉動視角。'),5200))}}
 let playing=false,tMode=true;
-function title(){playing=false;tMode=true;busy=0;hideVN();$('hud').hidden=true;$('bk').hidden=true;$('end').hidden=true;$('title').hidden=false;cast=['rin','mio'];for(const i of cast){const c=portrait(i);c.k=.5;c.act=true;c.setExpr(i==='rin'?'normal':'normal');c.pose=i==='rin'?'cross':'clasp'}$('tCont').hidden=!ls.get('-auto');$('tNew').className='bt '+($('tCont').hidden?'r':'g');Sfx.bgm('title')}
-function showEnd(k){const g=ls.get('-end')||{};g[k]=1;ls.set('-end',g);playing=false;const e=ENDINGS[k];$('eN').textContent=t('結局　{n} / {m}',{n:Object.keys(g).length,m:Object.keys(ENDINGS).length});$('eT').textContent=t(e[0]);$('eP').textContent=t(e[1]);$('eB').textContent=t(k==='E0'?'從牢房重新開始':'回到大門前');$('eB').onclick=()=>{if(k==='E0')load(fresh());else{const s=ls.get('-auto');load(s||fresh())}};
-  const who={E1:['rin'],E2:['rin','mio'],E3:['rin','mio'],E5:['rin','akane'],E6:['rin','tsumugi'],E7:['rin','reina'],E8:['rin','ruri'],E9:['rin','yoruko'],E10:['rin','mio','akane','tsumugi','reina','ruri','yoruko'],E0:['mio']}[k];cast=who;for(const i of who){const c=portrait(i);c.k=.2;c.act=true;c.pose=i==='rin'?'clasp':'heart';c.setExpr({E1:'sad',E2:'sad',E0:'blink',E3:i==='rin'?'shy':'happy',E10:'happy'}[k]||(i==='rin'?'smile':'happy'))}endK=k;tMode=true;$('end').hidden=false;Sfx.bgm(k==='E1'||k==='E2'||k==='E0'?'sad':'heart')}
+function title(){after=null;playing=false;tMode=true;busy=0;hideVN();$('hud').hidden=true;$('bk').hidden=true;$('end').hidden=true;$('title').hidden=false;cast=['rin','mio'];for(const i of cast){const c=portrait(i);c.k=.5;c.act=true;c.setExpr(i==='rin'?'normal':'normal');c.pose=i==='rin'?'cross':'clasp'}$('tCont').hidden=!ls.get('-auto');$('tNew').className='bt '+($('tCont').hidden?'r':'g');Sfx.bgm('title')}
+function showEnd(k,seenAf){const g=ls.get('-end')||{};g[k]=1;ls.set('-end',g);playing=false;const e=ENDINGS[k];$('eN').textContent=t('結局　{n} / {m}',{n:Object.keys(g).length,m:Object.keys(ENDINGS).length});$('eA').textContent=t(seenAf?'再看一次後日談':'看後日談');$('eT').textContent=t(e[0]);$('eP').textContent=t(e[1]);$('eB').textContent=t(k==='E0'?'從牢房重新開始':'回到大門前');const af=SC['af_'+k];$('eA').hidden=!af;$('eA').onclick=()=>epilogue(k);$('eB').className='bt '+(af?'g':'r');$('eB').onclick=()=>{if(k==='E0'||k==='E12')load(k==='E0'?fresh():ls.get('-auto')||fresh());else{const s=ls.get('-auto');load(s||fresh())}};
+  const who={E1:['rin'],E2:['rin','mio'],E3:['rin','mio'],E5:['rin','akane'],E6:['rin','tsumugi'],E7:['rin','reina'],E8:['rin','ruri'],E9:['rin','yoruko'],E10:['rin','mio','akane','tsumugi','reina','ruri','yoruko'],E0:['mio'],E11:['rin'],E12:['rin','mio'],E13:['rin','mio','akane','tsumugi','reina','ruri','yoruko'],E14:['mio']}[k];cast=who;for(const i of who){const c=portrait(i);c.k=.2;c.act=true;c.pose=i==='rin'?'clasp':'heart';c.setExpr({E1:'sad',E2:'sad',E0:'blink',E3:i==='rin'?'shy':'happy',E10:'happy',E13:'happy',E11:'sad',E12:'smile',E14:'cry'}[k]||(i==='rin'?'smile':'happy'))}endK=k;tMode=true;$('end').hidden=false;Sfx.bgm(['E0','E1','E2','E11','E12','E14'].includes(k)?'sad':'heart')}
+// 後日談：不影響任何存檔
+function epilogue(k){$('end').hidden=true;$('bk').hidden=true;$('title').hidden=true;endK=null;const s=fresh();s.ch=5;s.seen={p0:1,c3:1,c5:1,mio_2a:1};s.f={c1done:1,woke:1,film:1,c3done:1,c5done:1};s.follow=false;for(const i in s.v)s.v[i]=80;playing=false;S=s;obsAct=[];for(const i of NPCS)A[i].on=false;tMode=false;busy=0;log=[];
+  after=()=>{after=null;ending=null;dress('all','');showEnd(k,true)};return run('af_'+k)}
 let endK=null;$('eH').onclick=()=>{endK=null;title()};
 $('tNew').onclick=()=>{Sfx.init();endK=null;load(fresh())};$('tCont').onclick=()=>{Sfx.init();const s=ls.get('-auto');if(s)load(s)};$('tEnd').onclick=ends;addEventListener('pointerdown',()=>Sfx.init());
 
@@ -224,12 +246,12 @@ const flN=130,flP=new Float32Array(flN*3);for(let i=0;i<flN;i++){flP[i*3]=(Math.
 const cp=new THREE.Vector3(),ct=new THREE.Vector3();let T=0,obT=0;
 function camera(dt){const land=VW>VH;let fx=P.c.g.position.x,fz=P.c.g.position.z,d=(land?11.6:15)*zoom,pit=.90,fy=.7;if(camF){const a=camF,k=1/(a.length+($('vn').classList.contains('look')?0:1));let sx=0,sz=0;for(const q of a){sx+=q.x;sz+=q.z}if(!$('vn').classList.contains('look')){sx+=fx;sz+=fz}fx=sx*k;fz=sz*k;d*=.66;pit=.72;fy=$('vn').classList.contains('look')?.2:.7}
   const x=fx+Math.sin(yaw)*Math.cos(pit)*d,z=fz+Math.cos(yaw)*Math.cos(pit)*d,y=fy+Math.sin(pit)*d,k=snapCam?1:Math.min(1,dt*(camF?4:7));snapCam=false;cp.lerp(v3.set(x,y,z),k);ct.lerp(v3.set(fx,fy,fz),k);cam.position.copy(cp);cam.lookAt(ct)}
-function step(dt){T+=dt;if(!tMode){S.t+=dt;stepP(dt);if(!busy){obT-=dt;if(obT<=0){obT=1;scanObs()}for(const id of NPCS){const a=A[id];if(a.pause>0){a.pause-=dt;if(dist(a,P)<4&&!obsOf(id)&&P.want&&P.want[1]===id){a.path=null;turn(a,P.x,P.z);continue}}stepNPC(a,dt)}barks(dt)}
+function step(dt){T+=dt;if(!tMode){S.t+=dt;stepP(dt);if(!busy){obT-=dt;if(obT<=0){obT=1;scanObs();if(active()&&!P.path)autoRun()}for(const id of NPCS){const a=A[id];if(a.pause>0){a.pause-=dt;if(dist(a,P)<4&&!obsOf(id)&&P.want&&P.want[1]===id){a.path=null;turn(a,P.x,P.z);continue}}stepNPC(a,dt)}barks(dt)}
     for(const id in A){const a=A[id];if(busy&&a!==P)a.path=null;moveA(a,dt);const n=!busy&&a!==P&&dist(a,P)<3.2&&!obsOf(id);let h=0;if(n){h=Math.atan2(P.x-a.x,P.z-a.z)-a.r;h=Math.atan2(Math.sin(h),Math.cos(h));h=Math.abs(h)<1.7?clamp(h,-.8,.8):0;if(id==='mio'&&S.v.mio<20)h=-h*.4}a.c.lookT=h}
     if(ring.visible){ring.k-=dt*1.6;ring.material.opacity=Math.max(0,ring.k);ring.scale.setScalar(1+(1-ring.k)*.7);if(ring.k<=0)ring.visible=false}
-    camera(dt);World.tick(dt,T,P.x,P.z,cam.position,S.ch===2&&!S.f.film?3:S.alert)}
+    camera(dt);World.tick(dt,T,P.x,P.z,cam.position,S.ch===2&&!S.f.film||S.ch===3||S.ch===4?3:S.alert)}
   tickPT(dt);if(tMode){const fp=flG.attributes.position;for(let i=0;i<flN;i++){let y=fp.getY(i)-dt*(.5+i%5*.12);if(y<0)y=15;fp.setY(i,y);fp.setX(i,fp.getX(i)+Math.sin(T*.7+i)*dt*.3)}fp.needsUpdate=true;pC.position.y=7.0;pC.position.z=VH>VW?37:40;pC.lookAt(0,VH>VW?6.9:7.4,0);if(cast.length>2){const L=[[-1.35,0,0,.2],[1.35,0,0,-.2],[-3.5,.9,-7,.3],[3.4,.9,-7,-.3],[-1.9,2.5,-13,.12],[2.2,2.5,-13,-.12],[.1,1.7,-10,0]];cast.forEach((i,k)=>{const c=portrait(i),q=L[k],m=VW<VH?.8:1.35;c.act=true;c.g.position.set(q[0]*m,q[1],q[2]);c.g.rotation.y=q[3]})}else if(cast.length>1){for(const [k,i] of cast.entries()){const g=portrait(i).g;if(endK){g.position.z=0}else{g.rotation.y=k?-.62+1.1:.62-1.1;g.position.z=0}}}}}
-function draw(){ren.setClearColor(0x121a30,1);ren.clear();fl.visible=tMode;if(tMode){const e=endK&&!['E1','E2','E0'].includes(endK);bgM.material.map=endK?(e||endK!=='E0'?bgB:bgA):bgA;flM.color.set(endK&&endK!=='E3'&&endK!=='E0'?0xffc4d4:0xffffff);ren.render(bgS,dimC);ren.clearDepth();ren.render(pS,pC);return}
+function draw(){ren.setClearColor(0x121a30,1);ren.clear();fl.visible=tMode;if(tMode){const e=endK&&!['E1','E2','E0','E11','E12','E14'].includes(endK);bgM.material.map=endK?(e||!['E0','E11','E12','E14'].includes(endK)?bgB:bgA):bgA;flM.color.set(endK&&endK!=='E3'&&endK!=='E0'?0xffc4d4:0xffffff);ren.render(bgS,dimC);ren.clearDepth();ren.render(pS,pC);return}
   ren.render(scene,cam);dimM.opacity+=((cast.length?.34:0)-dimM.opacity)*.2;if(dimM.opacity>.01)ren.render(dimS,dimC);if(cast.length){ren.clearDepth();ren.render(pS,pC)}}
 let last=0,stop=false,ut=0;function loop(n){requestAnimationFrame(loop);if(stop)return;const dt=Math.min(.05,(n-last)/1000||.016);last=n;step(dt);tags.hidden=tMode;if(!tMode)ui();draw()}
 async function boot(){applyLang(ls.get('-lang')||(/^ja/i.test(navigator.language||'')?'ja':'zh'));const ids=Object.keys(NAME);resize();for(let i=0;i<ids.length;i++){$('tMsg').textContent=t('正在喚醒七名少女… {n} / 7',{n:i+1});await new Promise(r=>setTimeout(r,16));Chars.build(ids[i])}
@@ -238,5 +260,6 @@ async function boot(){applyLang(ls.get('-lang')||(/^ja/i.test(navigator.language
   const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot){hot.snapshot(()=>({s:playing?(busy?ls.get('-auto'):snap()):null}));hot.ready&&hot.ready(d=>{if(d&&d.s)load(d.s)})}
   setInterval(save,15000);requestAnimationFrame(loop)}
 boot();
-return{setLang,tx,get S(){return S},A,SC,LIST,run,runBody,test,load,fresh,step,draw,ui,talk,touch,title,pickScene,scanObs,showEnd,notes,menu,World,get busy(){return busy},get P(){return P},get obs(){return obsAct},set stop(v){stop=v},set fast(v){fast=v},set pick(f){pick=f},set autoPz(v){autoPz=v},set yaw(v){yaw=v},snapCam(){snapCam=true},knows}
+window.SPOTALL={SPOT,SPOT3,SPOT4,FIN:Object.fromEntries(Object.entries(FIN).map(([k,v])=>[k,[v]]))};
+return{setLang,tx,epilogue,dress,goF,get S(){return S},A,SC,LIST,run,runBody,test,load,fresh,step,draw,ui,talk,touch,title,pickScene,scanObs,showEnd,notes,menu,World,get busy(){return busy},get P(){return P},get obs(){return obsAct},set stop(v){stop=v},set fast(v){fast=v},set pick(f){pick=f},set autoPz(v){autoPz=v},set yaw(v){yaw=v},snapCam(){snapCam=true},knows}
 })();

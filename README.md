@@ -24,9 +24,12 @@ python3 -m http.server 8000
 
 | 檔案 | 內容 |
 | --- | --- |
-| `js/story.js` | 全部劇情、選項、好感條件、道具與結局文字（格式說明在檔案開頭） |
+| `js/story2.js` | 第三、四章、新結局與後日談 |
+| `js/*.ja.js`、`js/lang.js` | 日文劇本、介面文字與稱呼表 |
+| `js/world2.js` | 地下一樓、二樓與監獄外場景 |
+| `js/story.js` | 序章到第二章、終章劇情、選項、好感條件、道具與結局文字（格式說明在檔案開頭） |
 | `js/models.js` | 角色建模與外觀設定（`LOOK`） |
 | `js/world.js` | 地圖、家具、可調查物件 |
-| `js/puzzles.js` | 六個謎題 |
+| `js/puzzles.js` | 十四個謎題 |
 | `js/audio.js` | 音樂與音效 |
 | `js/game.js` | 遊戲核心：移動、對話、存檔 |
