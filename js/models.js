@@ -157,7 +157,7 @@ function build(K){
     else for(let i=0;i<5;i++){const a=i*PI*2/5;add(xf(sell(.036,.1,.03,2,1.3),{t:[Math.sin(a)*.07,by+Math.cos(a)*.07,bz+.06],r:[0,0,-a]}),{c:'#eaf4ff',m:'metal',w:'chest',ol:.4})}
   }else{const off=K.outer?.075:.035;
    add(grid(30,72,(v,u)=>{const inn=v>.5,t=inn?(1-v)*2:v*2,a=u*PI*2;return surf(a,lerp(inY(a),outY(a),t),(inn?off-.03:off)+.03*t)},{wrapV:true,raw:true}),{c:(q,n,k,g)=>{const r=Math.floor(k/g.cols)/g.rows,t=r>.5?(1-r)*2:r*2;return C3(t>.66&&t<.84?K.stripe:K.collar)},w:'chest',ol:.9});
-   if(K.scarf)bow([0,7.76,surf(0,7.76).z+(K.outer?.13:.1)],K.scarfS||.62,K.scarf,'chest',[.05,0,0],false,1.15)}
+   if(K.scarf)bow([0,7.76,surf(0,7.76).z+(K.cape?.2:K.outer?.13:.1)],K.scarfS||.62,K.scarf,'chest',[.05,0,0],false,1.15)}
   // 百褶裙
   const SK=K.skLen||3.75,skR=t=>[lerp(6.85,SK,t),0,-.01,YU?lerp(.62,.86,t**.6):lerp(.6,1.2,t**.8),YU?lerp(.44,.66,t**.6):lerp(.41,1.02,t**.8),2.05];
   const legMix=(q,k)=>{const s=ss(-.55,.55,q.x);return[['hips',1-k],['thL',k*s],['thR',k*(1-s)]]};
@@ -179,15 +179,16 @@ function build(K){
     if(o.btn)for(const y of [7.0,6.6]){const p=surf(.06,y,.14);add(xf(sell(.05,.05,.03),{t:[p.x,p.y,p.z+.04]}),{c:o.btn,m:'metal',w:bodyW,ol:.5})}
     if(o.hood){add(xf(sweep(t=>{const a=lerp(.75,PI*2-.75,t);return V(.62*Math.sin(a),8.72+.12*Math.cos(a+PI),.48*Math.cos(a)-.04)},t=>V(0,1,0),t=>[.17+.12*Math.sin(t*PI),.15+.05*Math.sin(t*PI),2.2],40,14),{}),{c:o.c,w:'chest'});
       add(xf(sell(.52,.55,.26,2.4,2.2),{t:[0,8.25,-.62],r:[.18,0,0]}),{c:o.hoodIn||o.c,w:'chest'})}}
-  if(K.cape){const R=t=>[lerp(8.76,7.15,t),0,0,lerp(.42,1.2,t**.6),lerp(.34,.72,t**.7),2.05];
-    add(grid(28,64,(v,u)=>{const inn=v>.5,t=inn?(1-v)*2:v*2,q=R(t),g=lerp(.3,.75,t),a=g+u*(PI*2-2*g);if(inn){q[3]-=.04;q[4]-=.04}return ringPt(q,a)},{wrapU:false,wrapV:true,raw:true}),{c:(q,n,k,g)=>{const r=Math.floor(k/g.cols)/g.rows,t=r>.5?(1-r)*2:r*2;return C3(t>.86&&t<.95?K.cape.trim:K.cape.c)},w:q=>{const k=ss(.75,1.1,Math.abs(q.x))*.6;return[['chest',1-k],[q.x>0?'uaL':'uaR',k]]}})}
+  // 短披肩：從領口順著肩膀垂下，前方在領結處微開，布料以身體為主、只有外側略跟著手臂
+  if(K.cape){const CR=[[8.74,0,-.02,.5,.36],[8.66,0,-.01,.74,.42],[8.5,0,.01,.96,.49],[8.2,0,.03,1.1,.56],[7.85,0,.04,1.18,.61],[7.45,0,.04,1.24,.65]].map(r=>[...r,2.1]);
+    add(grid(44,96,(v,u)=>{const inn=v>.5,t=inn?(1-v)*2:v*2,q=interp(CR,t).slice(),g=lerp(.3,.2,t),a=g+u*(PI*2-2*g),f=.022*Math.sin(a*11)*ss(.35,1,t);q[3]+=f-(inn?.035:0);q[4]+=f-(inn?.035:0);return ringPt(q,a)},{wrapU:false,wrapV:true,raw:true}),{c:(q,n,k,g)=>{const r=Math.floor(k/g.cols)/g.rows,t=r>.5?(1-r)*2:r*2;return C3(t>.86&&t<.95?K.cape.trim:K.cape.c)},w:q=>{const k=ss(.85,1.2,Math.abs(q.x))*.3;return[['chest',1-k],[q.x>0?'uaL':'uaR',k]]}})}
 
   /* ---------- 手臂、腿 ---------- */
   const armLoft=(R,seg=20,rows=16)=>xf(loft(R.map(r=>[-r[0],0,r[3]||0,r[1],r[2],2.1]),seg,rows),{t:[SH.x,SH.y,SH.z],r:[0,0,Math.atan2(AD.x,-AD.y)]});
   const oc=K.outer&&!K.outer.vest?K.outer:null,sl=K.sleeve||2.92,wd=oc?(oc.wide||1.16):1;
   for(const [s,sg] of [['L',1],['R',-1]]){
     const Ab='ua'+s,F='la'+s,H='ha'+s,ey=SH.y+AD.y*1.52,el=q=>{const t=ss(ey+.32,ey-.32,q.y),c=(1-ss(.5,.86,Math.abs(q.x)))*ss(ey+.7,ey+1.1,q.y);return[['chest',c],[Ab,(1-t)*(1-c)],[F,t*(1-c)]]};
-    both(armLoft([[2.2,.11,.115],[1.4,.15,.155],[1.8,.145,.155],[2.4,.12,.125],[2.8,.095,.105],[3.02,.09,.1]].slice(1),16,14),{c:K.skin,m:'skin',w:el},sg);
+    both(armLoft([[2.2,.11,.115],[1.4,.15,.155],[1.8,.145,.155],[2.4,.12,.125],[2.8,.095,.105],[3.02,.09,.1]].slice(sl>2.4?3:1),16,14),{c:K.skin,m:'skin',w:el},sg);
     const e=sl;both(armLoft([[-.16,.08,.1],[-.1,.2,.24],[.12,.275*wd,.3*wd],[.5,.255*wd,.27*wd],[1.1,.225*wd,.235*wd],[lerp(1.1,e,.35),.21*wd,.22*wd],[lerp(1.1,e,.8),.215*wd,.225*wd],[e-.06,.235*wd,.24*wd],[e,.225*wd,.23*wd],[e+.005,.12,.12]],22,30),
       {c:q=>C3(oc?oc.sl||oc.c:K.top),w:el,ao:q=>1-.25*ss(8.4,8.1,q.y)*ss(.9,.6,Math.abs(q.x))},sg);
     if(YU)both(armLoft([[1.0,.1,.12],[1.02,.24,.27],[1.6,.27,.46,-.16],[2.3,.27,.72,-.38],[2.72,.26,.82,-.5],[2.74,.18,.7,-.5]],40,44),{c:q=>petal(q,C3(K.top)),w:q=>[[F,1]]},sg);
