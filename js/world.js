@@ -45,6 +45,9 @@ class Bld{constructor(){this.p=[];this.c=[];this.op=[];this.oc=[]}
   mesh(){const f=(p,c,m)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(q,m)};const r=new THREE.Group();if(this.p.length)r.add(f(this.p,this.c,MB));if(this.op.length)r.add(f(this.op,this.oc,MO));return r}}
 const MB=new THREE.MeshBasicMaterial({vertexColors:true}),MO=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide});
 
+/* ===== 窗光：窗戶、光束、地上光影共用同一組資料與光線方向 =====
+   [x, 牆的 z, 光線往東偏多少（每下降 1 單位）] */
+const WINS=[[3,8,.4],[9.5,8,.4],[20,8,.4],[27,8,.4],[16.7,0,-.5],[20.3,0,.25],[25,0,-.25],[39,8,.4]],WY0=1.52,WY1=2.18,WHW=.5,LZ=1.05;
 /* ===== 地板貼圖 ===== */
 function floorTex(){const S=40,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.fillStyle='#10172a';c.fillRect(0,0,cv.width,cv.height);
   let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;const px=(x,z,w,h)=>[(x-.0)*S,(z-.0)*S,w*S,h*S];
@@ -63,9 +66,10 @@ function floorTex(){const S=40,cv=document.createElement('canvas');cv.width=W*S;
   rug(31,2.6,2,5.4,'#a63a4c','#e8bd72');rug(12.2,3.3,4,2.6,'#3f6a62','#d9c48a');rug(20.4,17.6,2.2,2,'#5a4a86','#b99be0');rug(2.6,17.4,1.8,1.8,'#7d8bab','#c8d3ea');
   // 告解室彩窗投影
   c.save();c.globalAlpha=.42;['#e8627c','#f2b64a','#5fb6e8','#9a7cf0','#6fd0a0'].forEach((q,i)=>{c.fillStyle=q;for(let j=0;j<3;j++){c.beginPath();c.moveTo((29.0+i*.42+j*.2)*S,(2.5+j*.9)*S);c.lineTo((29.38+i*.42+j*.2)*S,(2.5+j*.9)*S);c.lineTo((29.56+i*.42+j*.2)*S,(3.25+j*.9)*S);c.lineTo((29.18+i*.42+j*.2)*S,(3.25+j*.9)*S);c.fill()}});c.restore();
-  // 月光窗影
-  const moon=(x,z)=>{c.save();c.globalAlpha=.34;c.fillStyle='#e6f3ff';for(let i=0;i<3;i++){c.beginPath();c.moveTo((x+i*.36)*S,z*S);c.lineTo((x+i*.36+.28)*S,z*S);c.lineTo((x+i*.36+.8)*S,(z+1.9)*S);c.lineTo((x+i*.36+.52)*S,(z+1.9)*S);c.fill()}c.restore()};
-  [[3,9.6],[9.6,9.6],[18.6,9.6],[27,9.6],[11,2],[15,2],[20.3,2],[24,2],[38.6,10.2]].forEach(a=>moon(...a));
+  // 月光窗影：把窗格沿光線投到地面，邊緣疊幾層讓它變柔
+  for(const [x,z,k] of WINS){const z0=z+.5,pt=(u,y)=>[(x+u+k*y+.5)*S,(z0+LZ*y+.5)*S];
+    const gl=c.createRadialGradient(...pt(0,1.85),0,...pt(0,1.85),1.7*S);gl.addColorStop(0,'rgba(214,232,255,.20)');gl.addColorStop(1,'rgba(214,232,255,0)');c.fillStyle=gl;const g0=pt(0,1.85);c.fillRect(g0[0]-1.7*S,g0[1]-1.7*S,3.4*S,3.4*S);
+    for(let i=0;i<4;i++)for(let e=0;e<5;e++){const q=.05-e*.022,a=-WHW+i*.25+.035-q,b=-WHW+(i+1)*.25-.035+q;c.fillStyle='rgba(228,240,255,.062)';c.beginPath();c.moveTo(...pt(a,WY0-q));c.lineTo(...pt(b,WY0-q));c.lineTo(...pt(b,WY1+q));c.lineTo(...pt(a,WY1+q));c.fill()}}
   // 光暈
   const lit=(x,z,r,col,a)=>{const q=c.createRadialGradient((x+.5)*S,(z+.5)*S,0,(x+.5)*S,(z+.5)*S,r*S);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);c.fillStyle=q;c.fillRect((x-r)*S,(z-r)*S,(2*r+1)*S,(2*r+1)*S)};
   // 接觸陰影：貼牆變暗
@@ -141,7 +145,7 @@ function props(scene,F){const b=new Bld(),B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z
   const shelf=(x,z,w,ry=0)=>{const h=2.15,q=(a,c,d)=>ry?[x+d,c,z+a]:[x+a,c,z+d],bb=(a,y,d,ww,hh,dd,c,o)=>{const p=q(a,y,d);b.box(p[0],p[1],p[2],ry?dd:ww,hh,ry?ww:dd,c,o)};bb(0,0,-.16*(ry||1),w,h,.1,'#5a3a28');bb(-w/2+.04,0,0,.08,h,.42,'#7a4f34');bb(w/2-.04,0,0,.08,h,.42,'#7a4f34');for(let i=0;i<5;i++){bb(0,i*.52,0,w,.06,.42,'#7a4f34',{o:.012});if(i<4){let a=-w/2+.12;while(a<w/2-.16){const bw=.07+R()*.07,bh=.28+R()*.14;if(R()>.1)bb(a+bw/2,i*.52+.06,.03*(ry||1),bw,bh,.28,bk[Math.floor(R()*8)],{o:.008});a+=bw+.012}}}};
   shelf(11,1.0,1.9);shelf(13,1.0,1.9);shelf(15,1.0,1.9);B(10,15,1,1);shelf(17.1,3,2.8,-1);B(17,17,2,4);
   b.box(14,.0,4.2,.2,.68,.2,'#5a3a28');b.box(14,.68,4.2,2.2,.1,1.1,'#a06a42');B(13,15,4,4);b.box(13.6,.78,4.2,.42,.05,.32,'#fff8e8',{r:[0,.2,0],o:.012});b.cyl(14.8,.78,4.0,.1,.05,'#3d6b5a');b.cyl(14.8,.8,4.0,.02,.36,'#c8a24e',{seg:6,o:.01});b.cyl(14.8,1.12,4.0,.2,.16,'#58a27e',{r2:.08});
-  const chair=(x,z,c='#7a4f34',r=0)=>{b.box(x,.34,z,.44,.08,.44,c);b.box(x+Math.sin(r)*.2,.42,z+Math.cos(r)*.2,Math.abs(Math.cos(r))*.44+.05,.5,Math.abs(Math.sin(r))*.44+.05,c);for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]])b.box(x+i*.17,0,z+j*.17,.06,.34,.06,c,{o:.01})};chair(13.4,5.2);chair(14.7,5.2);
+  const chair=(x,z,c='#7a4f34',r=0)=>{b.box(x,.34,z,.44,.08,.44,c);b.box(x+Math.sin(r)*.2,.42,z+Math.cos(r)*.2,Math.abs(Math.cos(r))*.44+.05,.5,Math.abs(Math.sin(r))*.44+.05,c);for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]])b.box(x+i*.17,0,z+j*.17,.06,.34,.06,c,{o:.01})};chair(13.4,5.2);chair(14.7,5.2);B(13,13,5,5);B(15,15,5,5);
   obj('books','缺了順序的書架',13,1.2,2.3,[13,2]);
   b.box(10.1,0,5.8,.7,1.35,1.1,'#66758f');for(let i=0;i<3;i++){b.box(10.47,.1+i*.42,5.8,.03,.34,.96,'#8596b3',{o:.012});b.box(10.5,.26+i*.42,5.8,.03,.05,.2,'#e6ebf2',{o:0})}B(10,10,5,6);obj('archive','上鎖的檔案櫃',10.2,5.8,1.7,[11,6]);
   // 醫務室
@@ -165,7 +169,7 @@ function props(scene,F){const b=new Bld(),B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z
   b.cyl(43,0,11.6,.72,1.9,'#c8623c',{seg:18});b.sph(43,1.9,11.6,.72,'#c8623c',{s:[1,.55,1]});b.cyl(43,2.2,11.6,.14,.9,'#8a93a8',{seg:10});b.cyl(43,.45,11.6,.75,.08,'#8a93a8',{seg:18});b.cyl(43,1.4,11.6,.75,.08,'#8a93a8',{seg:18});
   for(let i=0;i<3;i++){const z=11.05+i*.55;b.cyl(42.2,.95,z,.16,.06,['#e5484d','#3b82f6','#f4b73a'][i],{r:[0,0,PI/2],seg:12});b.cyl(42.32,.95,z,.04,.3,'#8a93a8',{r:[0,0,PI/2],seg:6,o:.01})}
   b.cyl(42.24,1.55,11.6,.2,.05,'#fffaf0',{r:[0,0,PI/2]});b.box(42.2,1.55,11.6,.02,.16,.03,'#e5484d',{o:0});B(42,43,11,12);obj('valves','鍋爐的三個閥門',42.3,11.6,2.4,[41,12]);
-  for(const [x,z,l] of [[41,9.0,5]]){b.cyl(x-1,2.2,8.75,.09,l,'#b7694a',{r:[0,0,PI/2],seg:8})}b.box(38,0,13.9,1.2,.55,.7,'#d9c3a0');b.sph(38,.6,13.9,.42,'#ffffff',{s:[1.2,.55,.8],seg:9});b.sph(37.8,.72,13.8,.26,'#8fb6e6',{s:[1.2,.6,1],seg:8});B(37,38,14,14);obj('basket','洗衣籃',38,13.9,1.2,[39,13]);
+  for(const [x,z,l] of [[41,9.0,5]]){b.cyl(x-1,2.42,8.75,.09,l,'#b7694a',{r:[0,0,PI/2],seg:8})}b.box(38,0,13.9,1.2,.55,.7,'#d9c3a0');b.sph(38,.6,13.9,.42,'#ffffff',{s:[1.2,.55,.8],seg:9});b.sph(37.8,.72,13.8,.26,'#8fb6e6',{s:[1.2,.6,1],seg:8});B(37,38,14,14);obj('basket','洗衣籃',38,13.9,1.2,[39,13]);
   obj('vent','牆角的通風口',43.4,13.6,.9,[42,14]);b.box(43.46,.2,13.6,.06,.6,.8,'#59627e');for(let i=0;i<4;i++)b.box(43.42,.27+i*.13,13.6,.04,.05,.68,'#a9b4c8',{o:0});
   // 監控室
   b.box(4.5,0,1.35,5.4,.72,.8,'#46537a');b.box(4.5,.72,1.4,5.5,.07,.9,'#6b7bab');B(2,7,1,1);for(let i=0;i<5;i++){b.box(2.5+i,1.02,.95,.9,.62,.1,'#1c2440');b.box(2.5+i,1.74,.85,.9,.62,.1,'#1c2440')}for(let i=0;i<14;i++)b.box(2.2+i*.35,.8,1.55,.2,.03,.12,['#ff8f6a','#7ff0c0','#ffd84d','#dfe6f2'][i%4],{o:0});
@@ -176,7 +180,7 @@ function props(scene,F){const b=new Bld(),B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z
   const plane=(w,h,x,y,z,ry,draw,pw=128,ph=128)=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;draw(c.getContext('2d'),pw,ph);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);m.rotation.y=ry;return m};
   const win=(c,w,h)=>{const a=c.createLinearGradient(0,0,0,h);a.addColorStop(0,'#5a7fc8');a.addColorStop(1,'#d5ebff');c.fillStyle=a;c.fillRect(0,0,w,h);c.fillStyle='#fff';for(let i=0;i<26;i++){c.globalAlpha=.5+.5*R();c.beginPath();c.arc(R()*w,R()*h,1.5+R()*2.4,0,7);c.fill()}c.globalAlpha=1;c.fillStyle='#1f2944';c.fillRect(0,0,w,6);c.fillRect(0,h-6,w,6);c.fillRect(0,0,6,h);c.fillRect(w-6,0,6,h);for(let i=1;i<4;i++)c.fillRect(w*i/4-3,0,6,h)};
   const att=(m,x,z)=>{let bw=null;for(const w of walls)if(Math.abs(w.x-x)<=w.hw+.02&&Math.abs(w.z-z)<=w.hd+.02)bw=w;if(bw){m.position.x-=bw.x;m.position.z-=bw.z;bw.m.add(m)}else scene.add(m)};
-  [[3,8],[9.5,8],[20,8],[27,8],[11,0],[15,0],[20.3,0],[25,0],[39,8]].forEach(([x,z])=>att(plane(1.1,.75,x,1.85,z+.535,0,win),Math.round(x),z));
+  WINS.forEach(([x,z])=>att(plane(1.1,.75,x,1.85,z+.535,0,win),Math.round(x),z));
   att(plane(1.7,1.5,30,1.6,.535,0,(c,w,h)=>{const q=['#e8627c','#f2b64a','#5fb6e8','#9a7cf0','#6fd0a0'];c.beginPath();c.moveTo(0,h);c.lineTo(0,h*.4);c.quadraticCurveTo(w*.1,0,w/2,0);c.quadraticCurveTo(w*.9,0,w,h*.4);c.lineTo(w,h);c.clip();for(let i=0;i<40;i++){c.fillStyle=q[i%5];c.globalAlpha=.75+.25*R();c.beginPath();c.moveTo(w/2,h*.45);const a=i/40*PI*2;c.arc(w/2,h*.45,w,a,a+PI*2/40);c.fill()}c.globalAlpha=1;c.fillStyle='#fff6da';c.beginPath();c.arc(w/2,h*.45,w*.13,0,7);c.fill();c.strokeStyle='#1f1a36';c.lineWidth=4;for(let i=0;i<10;i++){const a=i/10*PI*2;c.beginPath();c.moveTo(w/2,h*.45);c.lineTo(w/2+Math.cos(a)*w,h*.45+Math.sin(a)*w);c.stroke()}for(const r of [.13,.3])c.beginPath(),c.arc(w/2,h*.45,w*r,0,7),c.stroke()}),30,0);
   // 柱子上的眼睛螢幕
   eye={c:document.createElement('canvas')};eye.c.width=256;eye.c.height=128;eye.t=new THREE.CanvasTexture(eye.c);for(let i=0;i<7;i++){const a=PI*2*(i+.5)/7,m=new THREE.Mesh(new THREE.PlaneGeometry(.74,.42),new THREE.MeshBasicMaterial({map:eye.t}));m.position.set(18+Math.sin(a)*.945,2.68,11.5+Math.cos(a)*.945);m.rotation.y=a;scene.add(m)}
@@ -185,8 +189,11 @@ function props(scene,F){const b=new Bld(),B=(x0,x1,z0,z1)=>{for(let z=z0;z<=z1;z
   const lamp=(x,z,col,a,r)=>F.lit(x,z,r,col,a);
   lamp(3,17.6,'255,214,150',.34,3.2);lamp(9,17.6,'255,214,150',.34,3.2);lamp(15,17.6,'255,214,150',.34,3.2);lamp(21,17.6,'200,150,255',.36,3.2);
   for(const x of [4,11,25,32])lamp(x,11.5,'255,238,200',.32,4);lamp(18,11.5,'255,120,90',.34,4);lamp(14,4,'255,205,120',.45,4);lamp(22.5,4,'255,255,255',.4,4);lamp(32,2.6,'255,190,90',.55,3.6);lamp(29,20,'255,220,150',.4,4.4);lamp(41.5,11.6,'255,140,70',.5,3.2);lamp(4.5,2.6,'110,220,255',.42,3.6);
-  const shaft=new THREE.MeshBasicMaterial({color:0xcfe4ff,transparent:true,opacity:.085,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
-  for(const [x,z] of [[3,8.5],[9.5,8.5],[20,8.5],[27,8.5],[11,.5],[15,.5],[20.3,.5],[39,8.5]]){const q=new THREE.BufferGeometry(),v=[x-.5,2.2,z+.05,x+.5,2.2,z+.05,x+1.5,.02,z+3.0,x+.1,.02,z+3.0,x-.5,1.5,z+.05,x+.5,1.5,z+.05,x+1.3,.02,z+1.2,x-.1,.02,z+1.2];q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));q.setIndex([0,1,2,0,2,3,0,4,7,0,7,3,1,5,6,1,6,2]);scene.add(new THREE.Mesh(q,shaft))}
+  // 光束：同一扇窗切成幾片薄光，左右羽化、往地面淡出；牆降下時一起消失
+  const sc=document.createElement('canvas');sc.width=64;sc.height=64;const sg=sc.getContext('2d'),im=sg.createImageData(64,64);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const u=x/63,v=y/63,e=Math.min(1,Math.min(u,1-u)/.22),f=e*e*(3-2*e)*(1-.92*v)*Math.min(1,v/.04+.3);im.data.set([214,230,255,255*f],(y*64+x)*4)}sg.putImageData(im,0,0);const st2=new THREE.CanvasTexture(sc);
+  for(const [x,z,k] of WINS){const P=[],U=[],I=[],n=6;for(let i=0;i<n;i++){const y=WY0+(WY1-WY0)*i/(n-1),o=P.length/3,z0=z+.56;P.push(x-WHW,y,z0,x+WHW,y,z0,x+WHW+k*y,.02,z0+LZ*y,x-WHW+k*y,.02,z0+LZ*y);U.push(0,1,1,1,1,0,0,0);I.push(o,o+1,o+2,o,o+2,o+3)}
+    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);
+    const m=new THREE.Mesh(q,new THREE.MeshBasicMaterial({map:st2,transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));scene.add(m);const w=walls.find(w=>Math.abs(w.x-x)<=w.hw+.02&&Math.abs(w.z-z)<=w.hd+.02);if(w)(w.beam=w.beam||[]).push(m)}
 }
 let eye,mon;
 function drawEye(t,mood){const c=eye.c.getContext('2d');c.fillStyle='#180f22';c.fillRect(0,0,256,128);const col=mood>2?'#ff3d4f':'#ff9a5a';c.strokeStyle=col;c.lineWidth=7;const o=(t%5.3)<.14?.08:1;c.beginPath();c.moveTo(34,64);c.quadraticCurveTo(128,64-62*o,222,64);c.quadraticCurveTo(128,64+62*o,34,64);c.stroke();if(o>.5){c.fillStyle=col;c.beginPath();c.arc(128+Math.sin(t*.6)*26,64,19,0,7);c.fill();c.fillStyle='#180f22';c.beginPath();c.arc(128+Math.sin(t*.6)*26,64,8,0,7);c.fill()}c.fillStyle='rgba(0,0,0,.22)';for(let y=(t*20)%6;y<128;y+=6)c.fillRect(0,y,256,2);eye.t.needsUpdate=true}
@@ -200,7 +207,7 @@ function init(scene){scene.background=new THREE.Color('#121a30');scene.fog=new T
   for(const k in OBJ)OBJ[k].done=false}
 let et=0;
 function tick(dt,t,px,pz,cam,mood){tickDoors(dt);const dx=cam.x-px,dz=cam.z-pz,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
-  for(const w of walls){const ex=w.x-px,ez=w.z-pz,ext=w.hw*Math.abs(ux)+w.hd*Math.abs(uz),d=ex*ux+ez*uz,side=Math.abs(-ex*uz+ez*ux)-(w.hw*Math.abs(uz)+w.hd*Math.abs(ux));const low=d+ext>.75&&d-ext<11&&side<9&&(d>.55);const tg=low?.13:1;w.s+=(tg-w.s)*Math.min(1,dt*9);w.m.scale.y=w.s}
+  for(const w of walls){const ex=w.x-px,ez=w.z-pz,ext=w.hw*Math.abs(ux)+w.hd*Math.abs(uz),d=ex*ux+ez*uz,side=Math.abs(-ex*uz+ez*ux)-(w.hw*Math.abs(uz)+w.hd*Math.abs(ux));const low=d+ext>.75&&d-ext<11&&side<9&&(d>.55);const tg=low?.13:1;w.s+=(tg-w.s)*Math.min(1,dt*9);w.m.scale.y=w.s;if(w.beam)for(const b of w.beam){b.material.opacity=.05*Math.max(0,(w.s-.4)/.6);b.visible=w.s>.42}}
   if(barM)barM.position.y=0;
   et+=dt;if(et>.08){et=0;drawEye(t,mood)}
   const a=motes.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*.05;if(y<0)y=3;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(t*.4+i)*dt*.04)}a.needsUpdate=true}
