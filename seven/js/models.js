@@ -399,6 +399,15 @@ LOOK.chizuru={...U,h:1,pose:'stand',noband:1,top:'#f7f3ee',collar:'#f7f3ee',stri
   outer:{c:'#4a4560',trim:'#6b6488',len:5.7,off:.08,gap:.34,wide:1.1,btn:'#d9c08a'},
   style:h=>{h.crown();h.backCap(100,1.06);h.BANGS.side();h.sides(80,1.08,0);const b=h.W(180,48,1.1);h.add(h.xf(h.sell(.52,.46,.46),{t:[b.x,b.y+.1,b.z-.12]}),{c:'#e2dfe9',m:'hair',w:'head',uv:h.huv()});h.add(h.xf(h.sell(.62,.05,.05),{t:[b.x,b.y+.22,b.z-.1],r:[0,0,.3]}),{c:'#a8763f',w:'head',ol:.6})}};
 for(const i of Object.keys(LOOK))LOOK[i+'_s']={...LOOK[i],noband:1};
+/* 大學篇的便服 */
+const CS=(i,o)=>LOOK[i+'_c']={...LOOK[i],noband:1,scarf:null,stand:null,bod:null,boots:null,hem:null,skLine:null,cuff:null,...o};
+CS('rin',{top:'#f3ead9',collar:'#e6d8be',stripe:'#d8c6a6',skirt:'#7d2b3a',skirtD:'#591d2a',skLen:2.5,leg:'#2a2938',shoe:'#4a2f28',outer:{c:'#2f3b5c',trim:'#465585',len:5.2,off:.09,gap:.32,wide:1.16,btn:'#d9c08a'}});
+CS('mio',{top:'#ffffff',collar:'#eef4ff',stripe:'#9cc0ea',skirt:'#dfe6f2',skirtD:'#b7c4dc',skLen:2.3,leg:'#f4ece8',shoe:'#c9a27c',outer:{c:'#8fb6e6',trim:'#b9d3f2',len:5.6,off:.08,gap:.32,wide:1.18,btn:'#ffffff'}});
+CS('akane',{top:'#ffffff',collar:'#ffffff',stripe:'#f0a24a',skirt:'#34456b',skirtD:'#25324f',skLen:3.3,leg:'#2b3350',legSkin:0,shoe:'#f2f2f4',outer:{c:'#f08a3c',trim:'#fff1d8',len:5.8,off:.12,gap:.3,wide:1.36,hood:1,hoodIn:'#c9602a'}});
+CS('tsumugi',{top:'#f6f0dc',collar:'#fbf7e8',stripe:'#b98b56',skirt:'#7a5a42',skirtD:'#573e2d',skLen:2.1,leg:'#4b3a3e',shoe:'#5a3a2a',outer:{c:'#7fa678',trim:'#a9c79f',len:5.1,off:.1,gap:.32,wide:1.24,btn:'#f1e3bd'}});
+CS('reina',{top:'#e9defa',collar:'#fff6fb',stripe:'#d9b45a',skirt:'#3b2f52',skirtD:'#281f3a',skLen:2.4,leg:'#3a3148',shoe:'#2c2430',scarf:'#d9b45a',scarfS:.42,outer:null});
+CS('ruri',{top:'#2f3a4e',collar:'#2f3a4e',stripe:'#54b7cf',skirt:'#5b6780',skirtD:'#434d63',skLen:2.9,leg:'#2a3142'});
+CS('yoruko',{cape:null,pose:'clasp',top:'#efe6f8',collar:'#e2d3f2',stripe:'#b48be0',skirt:'#55487a',skirtD:'#3b3158',skLen:2,leg:'#2a2438',shoe:'#3a2c3c',outer:{c:'#8b76b8',trim:'#b9a6dc',len:5,off:.09,gap:.34,wide:1.2,btn:'#f0c8dc'}});
 const YK=(i,o)=>LOOK[i+'_y']={...LOOK[i],outer:null,cuff:null,scarf:null,stand:null,bod:null,boots:null,hem:null,skLine:null,noband:1,sleeve:2.72,skLen:.72,leg:SK,legSkin:1,sockY:0,shoe:'#8a5a3a',pose:i==='rin'?'stand':'clasp',...o};
 YK('rin',{top:'#c23046',skirt:'#c23046',skirtD:'#8f2034',collar:'#fff4ec',stripe:'#e8bd72',yukata:{dot:'#ffd9e0',obi:'#2b2f55',cord:'#e8bd72'}});
 YK('mio',{top:'#5f8fd6',skirt:'#5f8fd6',skirtD:'#3f68a8',collar:'#ffffff',stripe:'#d6e8ff',yukata:{dot:'#eaf6ff',obi:'#f3e3b0',cord:'#7a9fe0'}});
