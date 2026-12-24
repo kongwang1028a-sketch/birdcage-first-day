@@ -59,7 +59,7 @@ const SPOT3={akane:[[31,45,FS],[29,41,N],[14,45,E]],tsumugi:[[12,49,N],[14,51,N]
  SPOT4={akane:[[31,75,FS],[28,76,E],[27,68,N]],tsumugi:[[27,82,E],[21,75,FS],[31,68,N]],reina:[[22,70,Wt],[14,75,E],[33,75,Wt]],ruri:[[25,75,FS],[10,71,N],[29,71,E]],yoruko:[[18,80,FS],[21,81,N],[16,75,Wt]]};
 const STAIR={'01':[39,21],'02':[42,21],'10':[42,48],'12':[42,48],'20':[39,78],'21':[39,78]},LAND={'01':[40,46],'21':[40,46],'10':[40,20],'20':[40,20],'02':[40,75],'12':[40,75]};
 // 跨樓層移動：先走到樓梯，再出現在另一層
-function goF(a,x,z){const f=World.floorOf(a.z),t=World.floorOf(z);if(f===t)return go(a,x,z);const s=STAIR[f+''+t],put=q=>{a.x=q[0];a.z=q[1];a.path=null;a.seat=null;a.c.g.position.set(q[0],0,q[1])};if(!s||f!==World.floorOf(P.z)&&t!==World.floorOf(P.z))return put([x,z]);if(f!==World.floorOf(P.z)||Math.hypot(a.x-s[0],a.z-s[1])<1.3||!World.path(a.x,a.z,...s).length){put(LAND[f+''+t]);return go(a,x,z)}go(a,...s)}
+function goF(a,x,z){const f=World.floorOf(a.z),t=World.floorOf(z);if(f===t)return go(a,x,z);const s=STAIR[f+''+t],put=q=>{a.x=q[0];a.z=q[1];a.path=null;a.seat=null;a.c.g.position.set(q[0],0,q[1])};if(!s||f!==World.floorOf(P.z)&&t!==World.floorOf(P.z))return put([x,z]);const near=Math.hypot(a.x-s[0],a.z-s[1])<1.3;if(f===World.floorOf(P.z)&&!near&&!World.path(a.x,a.z,...s).length&&dist(a,P)<16){a.spot=null;a.wt=3;return}if(f!==World.floorOf(P.z)||near||!World.path(a.x,a.z,...s).length){put(LAND[f+''+t]);return go(a,x,z)}go(a,...s)}
 const FIN={akane:[7,10,Wt],tsumugi:[8,13,Wt],reina:[10,10,Wt],ruri:[10,13,Wt],yoruko:[3,11,E]};
 const go=(a,x,z,near=0)=>{if(a.seat){a.seat=null}const p=World.path(a.x,a.z,x,z,near);a.path=p.length?p:null;a.goal=[x,z];return p};
 const turn=(a,x,z)=>{a.tr=Math.atan2(x-a.x,z-a.z)};
@@ -82,14 +82,14 @@ function stepNPC(a,dt){if(!a.on)return;const o=obsOf(a.id);
   if(a.path&&a.path.length)return;
   if(o){const k=o.ids.indexOf(a.id),s=o.sp[k];if(Math.hypot(a.x-s[0],a.z-s[1])>.6){goF(a,...s);return}const q=o.ids[1-k];if(q)turn(a,A[q].x,A[q].z);else a.tr=PI;return}
   if(a.id==='mio'){if(S.ch===2&&S.f.film){if(Math.hypot(a.x-33,a.z-6)>1&&World.DOORS.chapel.open)go(a,33,6);return}
-    if(mioFollows()&&World.floorOf(a.z)!==World.floorOf(P.z)){beside();return}
+    if(mioFollows()&&World.floorOf(a.z)!==World.floorOf(P.z)){const q=LAND['0'+World.floorOf(P.z)]||LAND['10'];if(Math.hypot(q[0]-P.x,q[1]-P.z)<5)beside();else{const m=A.mio;m.x=q[0];m.z=q[1];m.path=m.seat=null;m.c.g.position.set(q[0],0,q[1])}return}
     if(mioFollows()){const d=[4.4,2.7,1.7,1.25][mioTier()],q=dist(a,P);if(q>d+.7)go(a,P.x,P.z,d);else if(q<6)turn(a,P.x,P.z);return}if(S.f.solo||S.f.jailed){prowl(a,dt);return}if(S.ch>0){return}}
   if(S.ch===5&&FIN[a.id]){const s=FIN[a.id];if(Math.hypot(a.x-s[0],a.z-s[1])>.6)goF(a,s[0],s[1]);else a.tr=s[2];return}
-  a.wt-=dt;if(a.spot&&!a.seat&&a.spot[3]&&a.wt>0){a.seat=a.spot[3];a.tr=a.spot[2]}else if(a.spot&&a.wt>0&&!a.greet)a.tr=a.spot[2];
+  a.wt-=dt;if(a.spot&&!a.seat&&a.wt>0&&a.id!=='rin'&&Math.hypot(a.x-a.spot[0],a.z-a.spot[1])>1.1){a.spot=null;a.wt=S.slot===3?3:.8}if(a.spot&&!a.seat&&a.spot[3]&&a.wt>0){a.seat=a.spot[3];a.tr=a.spot[2]}else if(a.spot&&a.wt>0&&!a.greet)a.tr=a.spot[2];
   if(a.wt<=0){a.greet=false;if(S.slot===3&&a.id!=='mio'){const s={akane:[9,17,FS],tsumugi:[10,17,FS],reina:[14,18,E,[13.35,18.4]],ruri:[16,18,Wt,[16.7,18.4]],yoruko:[21,18,E]}[a.id];a.spot=s;a.wt=99;if(Math.hypot(a.x-s[0],a.z-s[1])>.6)go(a,s[0],s[1]);return}
     const L=(S.ch===3&&S.f.b1in&&SPOT3[a.id]||S.ch===4&&S.f.c4done&&SPOT4[a.id]||SPOT[a.id]);let s=L[Math.floor(Math.random()*L.length)];if(NPCS.some(i=>i!==a.id&&A[i].spot&&Math.hypot(A[i].spot[0]-s[0],A[i].spot[1]-s[1])<1.3))return void(a.wt=.5);a.spot=s;a.seat=null;a.wt=11+Math.random()*16;goF(a,s[0],s[1])}}
 function moveA(a,dt){let mv=false;if(a.path&&a.path.length&&!a.seat){let sp=a.sp;if(a.id==='mio'&&mioFollows())sp=dist(a,P)>5?3.9:3.0;const [x,z]=a.path[0],dx=x-a.x,dz=z-a.z,l=Math.hypot(dx,dz),st=sp*dt;a.tr=Math.atan2(dx,dz);if(l<=st){a.x=x;a.z=z;a.path.shift();if(!a.path.length)a.path=null}else{a.x+=dx/l*st;a.z+=dz/l*st}mv=true}
-  let gx=a.x,gz=a.z;if(a.seat){gx=a.seat[0];gz=a.seat[1]}const g=a.c.g;if(a.on){g.position.x+=(gx-g.position.x)*(a.seat?Math.min(1,dt*6):1);g.position.z+=(gz-g.position.z)*(a.seat?Math.min(1,dt*6):1)}
+  let gx=a.x,gz=a.z;if(a.seat){gx=a.seat[0];gz=a.seat[1]}const g=a.c.g;if(a.on){g.position.x+=(gx-g.position.x)*(a.seat?Math.min(1,dt*6):a===P?1:Math.min(1,dt*13));g.position.z+=(gz-g.position.z)*(a.seat?Math.min(1,dt*6):a===P?1:Math.min(1,dt*13))}
   let d=a.tr-a.r;d=Math.atan2(Math.sin(d),Math.cos(d));a.r+=d*Math.min(1,dt*11);g.rotation.y=a.r;a.s.position.x=g.position.x;a.s.position.z=g.position.z;g.visible=a.s.visible=a.on;
   a.c.anim=mv||a.kb?'walk':a.seat?'sit':'idle';const am=AMB[World.roomAt(a.x,a.z)]||[1,1,1],k=S.ch===2&&!S.f.film?.86:1,q=a.c.uni.amb.value;q.r+=(am[0]*k-q.r)*dt*4;q.g+=(am[1]*k-q.g)*dt*4;q.b+=(am[2]*k-q.b)*dt*4;
   if(a.on)a.c.update(dt,a.sp/2.6);if(a===P&&mv){a.ft=(a.ft||0)+dt;if(a.ft>.34){a.ft=0;Sfx.play('step')}}}
@@ -113,7 +113,7 @@ $('vn').addEventListener('click',e=>{if(e.target.closest('#vt')||e.target.closes
 addEventListener('keydown',e=>{if(!$('vn').hidden&&$('bk').hidden&&$('pz').hidden&&(e.key==='Enter'||e.key===' ')&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){e.preventDefault();onTap()}});
 const setSkip=v=>{skip=v;$('vSkip').classList.toggle('on',v);if(v)onTap()};
 $('vAuto').onclick=()=>{auto=!auto;$('vAuto').classList.toggle('on',auto);if(auto)onTap()};$('vSkip').onclick=()=>setSkip(!skip);$('vLog').onclick=()=>showLog();
-async function line(kind,who,e,text){$('vn').hidden=false;const b=$('box');b.hidden=false;b.className=kind==='nar'?'nar':kind==='inn'?'inn':who==='pa'?'pa':'';const w=$('who');w.hidden=kind==='nar';if(kind!=='nar'){w.textContent=who==='pa'?t('廣播'):who==='rin'?t('凜'):knows(who)?nm_(who):t('？？？');w.style.background=TINT[who]}
+async function line(kind,who,e,text){await lighten();$('vn').hidden=false;const b=$('box');b.hidden=false;b.className=kind==='nar'?'nar':kind==='inn'?'inn':who==='pa'?'pa':'';const w=$('who');w.hidden=kind==='nar';if(kind!=='nar'){w.textContent=who==='pa'?t('廣播'):who==='rin'?t('凜'):knows(who)?nm_(who):t('？？？');w.style.background=TINT[who]}
   if(kind==='say'&&who!=='pa')stage(who,e);else for(const i of cast)portrait(i).act=kind==='inn'&&i==='rin';
   log.push([kind==='nar'?'':who==='pa'?t('廣播'):NAME[who]?nm_(who):'',text]);if(log.length>120)log.shift();
   const p=$('txt'),ch=[...text];$('next').hidden=true;const c=kind==='say'&&who!=='pa'&&PT[key(who)];if(c)c.talk=true;
@@ -123,8 +123,12 @@ async function line(kind,who,e,text){$('vn').hidden=false;const b=$('box');b.hid
   await new Promise(r=>{let h;const f=()=>{clearTimeout(h);tap=null;r()};tap=f;if(auto)h=setTimeout(f,900+ch.length*75)});p.classList.remove('done');Sfx.play('tap')}
 const knows=id=>id==='mio'||S.ch>0;
 let pick=null;
-function choose(opts){setSkip(false);const L=opts.filter(o=>test(o.c));if(!L.length)return Promise.resolve(null);if(pick)return Promise.resolve(pick(L));$('vn').hidden=false;return new Promise(r=>{$('ch').innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.textContent=tx(o,'rin');b.onclick=ev=>{ev.stopPropagation();$('ch').innerHTML='';Sfx.play('tap');log.push(['▸',tx(o,'rin')]);r(o)};$('ch').append(b)})})}
+async function choose(opts){await lighten();setSkip(false);const L=opts.filter(o=>test(o.c));if(!L.length)return Promise.resolve(null);if(pick)return Promise.resolve(pick(L));$('vn').hidden=false;return new Promise(r=>{$('ch').innerHTML='';L.forEach(o=>{const b=document.createElement('button');b.textContent=tx(o,'rin');b.onclick=ev=>{ev.stopPropagation();$('ch').innerHTML='';Sfx.play('tap');log.push(['▸',tx(o,'rin')]);r(o)};$('ch').append(b)})})}
 class Exit extends Error{}
+/* 換場：先全黑，等角色都擺好位置、下一句話出現之前才亮回來。看得到的角色要換位置時，也會自動先變黑 */
+let dark=false;async function darken(ms=460){if(dark)return;$('box').hidden=true;$('ch').innerHTML='';unstage();$('fade').classList.add('on');dark=true;await wait(ms)}
+async function lighten(){if(!dark)return;snapCam=true;await wait(90);$('fade').classList.remove('on');dark=false;await wait(260)}
+const onView=a=>!fast&&!dark&&World.floorOf(a.z)===World.floorOf(P.z)&&dist(a,P)<15,seenJump=(a,x,z)=>a.on&&(onView(a)||!fast&&!dark&&World.floorOf(z)===World.floorOf(P.z)&&Math.hypot(x-P.x,z-P.z)<15)&&Math.hypot(a.x-x,a.z-z)>1.1;
 async function body(L){for(let i=0;i<L.length;i++){const n=L[i];
   if(n.k==='say')await line('say',n.w,n.e,tx(n,n.w));else if(n.k==='nar')await line('nar','','',tx(n));else if(n.k==='inn')await line('inn','rin','think',tx(n,'rin'));
   else if(n.k==='opt'){const g=[n];while(L[i+1]&&L[i+1].k==='opt')g.push(L[++i]);const o=await choose(g);if(o)await body(o.b)}
@@ -137,17 +141,17 @@ async function cmd(a){const [c,x,...r]=a;
    case 'unflag':delete S.f[x];if(x==='solo')S.follow=true;break;case 'flag':S.f[x]=1;if(x==='trial'){S.slot=1;S.half=1}if(x==='monon')World.drawMon(true);break;case 'truth':if(!S.tr.includes(x))S.tr.push(x);break;case 'alert':S.alert+=+x;break;case 'ch':S.ch=+x;if(S.ch===5){S.slot=0;S.half=0}S.f.follow=1;break;
    case 'open':S.doors[x]=1;World.DOORS[x].open=1;Sfx.play('unlock');break;case 'close':S.doors[x]=0;World.DOORS[x].open=0;break;
    case 'goto':await runBody(x);break;case 'exit':throw new Exit();case 'sfx':Sfx.play(x);break;case 'bgm':Sfx.bgm(x);break;
-   case 'fade':$('box').hidden=true;unstage();$('fade').classList.add('on');await wait(560);snapCam=true;$('fade').classList.remove('on');await wait(260);break;
-   case 'at':{const [px,pz]=r.length?r[0].split(',').map(Number):[P.x,P.z],o=A[x];o.x=px;o.z=pz;o.path=null;o.seat=null;o.spot=null;o.wt=5;o.on=true;o.c.g.position.set(px,0,pz);if(x!=='rin')turn(o,P.x,P.z);else{o.kb=0;snapCam=true}break}
+   case 'fade':await darken();break;
+   case 'at':{const [px,pz]=r.length?r[0].split(',').map(Number):[P.x,P.z],o=A[x];if(seenJump(o,px,pz))await darken();o.x=px;o.z=pz;o.path=null;o.seat=null;o.spot=null;o.wt=5;o.on=true;o.c.g.position.set(px,0,pz);if(x!=='rin')turn(o,P.x,P.z);else{o.kb=0;snapCam=true}break}
    case 'face':{const [px,pz]=r[0].split(',').map(Number);turn(A[x],px,pz);A[x].spot=[A[x].x,A[x].z,A[x].tr];A[x].wt=9;break}
-   case 'off':(x==='all'?NPCS:[x]).forEach(i=>A[i].on=false);break;case 'dress':dress(x,r[0]?'_'+r[0]:'');break;
-   case 'stairs':{if(World.floorOf(P.z)==={b1:1,f1:0,f2:2}[x])break;$('box').hidden=true;unstage();$('fade').classList.add('on');await wait(480);const f={b1:1,f1:0,f2:2}[x],q=LAND[World.floorOf(P.z)+''+f];P.x=q[0];P.z=q[1];P.path=null;P.c.g.position.set(q[0],0,q[1]);if(mioFollows())beside();snapCam=true;await wait(120);$('fade').classList.remove('on');break}
+   case 'off':{const L=x==='all'?NPCS:[x];if(L.some(i=>A[i].on&&onView(A[i])))await darken();L.forEach(i=>A[i].on=false);break}case 'dress':dress(x,r[0]?'_'+r[0]:'');break;
+   case 'stairs':{if(World.floorOf(P.z)==={b1:1,f1:0,f2:2}[x])break;await darken();const f={b1:1,f1:0,f2:2}[x],q=LAND[World.floorOf(P.z)+''+f];P.x=q[0];P.z=q[1];P.path=null;P.c.g.position.set(q[0],0,q[1]);if(mioFollows())beside();snapCam=true;break}
    case 'note':{const q=[x,...r].join(' ');if(!S.notes.includes(q)){S.notes.push(q);dot(1)}break}
-   case 'puzzle':{hideVN();const ctx={heard:!!S.f[{free:'cat',knock:'knocked'}[x]],alert(){S.alert++;toast(t('遠處的鐘，敲了一下。'));Sfx.play('bell')},bond:partner?S.v[partner]:x==='steps'?S.v[S.f.t_akane?'akane':S.f.t_reina?'reina':'mio']:-1,partner};const ok=autoPz?!ctx.heard:await Puzzles[x](ctx);if(ok&&pzOK[x]){if(TIME_PZ[x])spend=1;if(TIME_PZ[x]||x==='w40')S.did.push('pz_'+x);S.f['pz_'+x]=1;await runBody(pzOK[x])}break}
-   case 'sit':{const [px,pz,d]=r[0].split(',').map(Number),o=A[x];o.x=Math.round(px);o.z=pz<18?17:pz<19.6?19:pz<21?20:22;o.path=null;o.seat=[px,pz];o.spot=null;o.wt=4;o.on=true;o.tr=o.r=d*PI/180;o.c.g.position.set(px,0,pz);break}
+   case 'puzzle':{await lighten();hideVN();const ctx={heard:!!S.f[{free:'cat',knock:'knocked'}[x]],alert(){S.alert++;toast(t('遠處的鐘，敲了一下。'));Sfx.play('bell')},bond:partner?S.v[partner]:x==='steps'?S.v[S.f.t_akane?'akane':S.f.t_reina?'reina':'mio']:-1,partner};const ok=autoPz?!ctx.heard:await Puzzles[x](ctx);if(ok&&pzOK[x]){if(TIME_PZ[x])spend=1;if(TIME_PZ[x]||x==='w40')S.did.push('pz_'+x);S.f['pz_'+x]=1;await runBody(pzOK[x])}break}
+   case 'sit':{const [px,pz,d]=r[0].split(',').map(Number),o=A[x];if(seenJump(o,px,pz))await darken();o.x=Math.round(px);o.z=pz<18?17:pz<19.6?19:pz<21?20:22;o.path=null;o.seat=[px,pz];o.spot=null;o.wt=4;o.on=true;o.tr=o.r=d*PI/180;o.c.g.position.set(px,0,pz);break}
    case 'cat':if(x==='in'){const g=World.cat();g.visible=true;snapCam=true;if(!fast){Sfx.play('chime');const a=[20.4,73.6],b=[21.2,70.2],t0=performance.now();await new Promise(r=>{const f=n=>{const k=Math.min(1,Math.max(0,(n-t0)/2600));g.position.set(a[0]+(b[0]-a[0])*k,Math.abs(Math.sin(k*22))*.03,a[1]+(b[1]-a[1])*k);g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);if(k<1)requestAnimationFrame(f);else r()};requestAnimationFrame(f)})}}else{World.cat().visible=false;Sfx.play('chime')}break;
    case 'egg':{const e=ls.get('-egg')||{};e[x]=1;ls.set('-egg',e);break}
-   case 'on':A[x].on=true;break;case 'late':S.half=1;break;case 'endnight':S.half=1;spend=1;break;case 'passslot':S.half=1;spend=1;break;
+   case 'on':if(!A[x].on&&onView(A[x]))await darken();A[x].on=true;break;case 'late':S.half=1;break;case 'endnight':S.half=1;spend=1;break;case 'passslot':S.half=1;spend=1;break;
    case 'end':ending=x;throw new Exit()}}
 let spend=0;let ending=null,autoPz=false;
 async function runBody(id){const s=SC[id];if(!s)throw Error('no scene '+id);S.seen[id]=1;if(id.startsWith('fin_'))partner=NPCS.includes(id.slice(4))?id.slice(4):{fin_true:'mio',fin_side:'mio',fin_letters:'mio'}[id]||null;await body(s.body);if(id.startsWith('fin_')&&SC[id+'2'])await runBody(id+'2')}
@@ -158,6 +162,7 @@ async function run(id,opt={}){if(busy)return;busy=1;spend=0;$('hud').hidden=true
     await runBody(id);if(id==='keypad0'&&S.seen.c1&&S.slot===0){S.slot=1;S.half=0;World.DOORS.infirmary.open=S.doors.infirmary=0;await runBody('dayguide')}
     if(spend){spend=0;await passTime()}
   }catch(e){if(!(e instanceof Exit))console.error(id,e)}
+  if(!ending)await lighten();else{$('fade').classList.remove('on');dark=false}
   setSkip(false);hideVN();camF=null;$('vn').classList.remove('look');busy=0;
   if(after)return after();
   if(ending){const e=ending;ending=null;return showEnd(e)}

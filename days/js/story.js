@@ -146,7 +146,7 @@ mio sad: ……嗯。
 @if ch>=3
     ~ 鏡子裡的人，也不是一直都是對的。
 
-# bedA | obj bedA | ch>=0 | rep
+# bedA | obj bedA | ch==0 | rep
 @if ch==0
     : 床墊很薄，枕頭倒是意外地乾淨。像是有人特地換過。
     ~ 綁架犯還會幫人質換枕頭套？
