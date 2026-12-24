@@ -69,10 +69,12 @@ h1,h2,h3{font-family:var(--sf);font-weight:900;margin:0}
 #chat{position:absolute;left:50%;top:66px;bottom:16px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:#dfe7f5;box-shadow:0 10px 40px rgba(11,16,32,.55);border:5px solid #1a2342}
 #chat header{padding:9px 16px;background:#1a2342;color:#fff;font-weight:700;font-size:16px}#chL{flex:1;overflow-y:auto;touch-action:pan-y;padding:14px 12px 22px;display:flex;flex-direction:column;gap:9px}
 .cb{max-width:82%;align-self:flex-start}.cb b{display:block;font-size:13px;margin:0 0 2px 6px}.cb span{display:inline-block;padding:8px 14px;border-radius:5px 17px 17px 17px;background:#fff;font-size:16px;line-height:1.5}.cb.me{align-self:flex-end}.cb.me span{background:#b3273c;color:#fff;border-radius:17px 5px 17px 17px}.cn{align-self:center;text-align:center;font-size:14px;color:#46557f;padding:0 14px}
+@media(max-width:400px){#vt{gap:6px}#vt button{padding:0 12px}}
 #ch.low{bottom:38px}#vn:has(#chat:not([hidden])) #box{bottom:26px;width:min(430px,calc(100% - 50px))}
 .pkL{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pkL button{min-height:50px;padding:8px 14px;border-radius:14px;background:#e4e8f3;font-weight:700;text-align:left;font-size:15px}.pkL button:active{background:var(--ice)}
 .cd{display:flex;gap:8px}.cd input{flex:1;height:50px;padding:0 14px;border:2px solid #b9c2da;border-radius:14px;font:15px ui-monospace,monospace;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
-#end{background:linear-gradient(rgba(13,19,40,.25),rgba(13,19,40,.86) 34%,#0d1328);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:24px 18px}#eB{width:min(560px,100%);text-align:left;margin:10px 0 18px;padding:16px 20px;border-radius:20px;background:rgba(251,251,254,.96);color:var(--ink)}#end #eB p{margin:0 0 8px;font-size:16px}#eB ul{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #d5dbe9}#eB li{display:grid;grid-template-columns:3em 1fr;padding:5px 0;font-size:16px;line-height:1.5}
+div#end{background:linear-gradient(rgba(13,19,40,.72),rgba(13,19,40,.88) 34%,#0d1328);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:24px 18px}#eB{width:min(560px,100%);text-align:left;margin:10px 0 18px;padding:16px 20px;border-radius:20px;background:rgba(251,251,254,.96);color:var(--ink)}#end #eB p{margin:0 0 8px;font-size:16px}#eB ul{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #d5dbe9}#eB li{display:grid;grid-template-columns:3em 1fr;padding:5px 0;font-size:16px;line-height:1.5}
+.bdL{display:grid;gap:8px}.bdL button{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:14px;background:#f2e8cc;color:var(--ink);text-align:left;font-weight:700;font-size:16px;line-height:1.4}.bdL b{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center}.bdL .on{background:#cfe3f7}.bdL .on b{background:var(--ink);color:#fff}.bdL svg{color:#7a5238;max-width:100%}
 @media(max-height:760px){#end{justify-content:flex-start}}
 </style>
 <div id="hub" hidden><div id="hT"><em id="hSlot"></em><b id="hDate"></b></div>
@@ -98,7 +100,7 @@ h1,h2,h3{font-family:var(--sf);font-weight:900;margin:0}
 @media(max-height:560px){#box{min-height:112px;padding:22px 20px 12px;bottom:8px}#box p{font-size:16px;min-height:2.6em}#ch{bottom:134px;gap:6px}#ch button{min-height:44px;padding:6px 16px}}
 </style>
 <div id="vn" hidden>
-  <div id="vt"><button id="vLog" data-i="紀錄">紀錄</button><button id="vAuto" data-i="自動">自動</button><button id="vSkip">快轉</button><button id="vSet">設定</button></div>
+  <div id="vt"><button id="vLog" data-i="紀錄">紀錄</button><button id="vAuto" data-i="自動">自動</button><button id="vSkip">快轉</button><button id="vSv">存檔</button><button id="vSet">設定</button></div>
   <div id="chat" hidden><header>鳥籠</header><div id="chL"></div></div>
   <div id="ch"></div>
   <div id="box"><div id="who"></div><p id="txt"></p><i id="next"></i></div>
@@ -173,7 +175,7 @@ h1,h2,h3{font-family:var(--sf);font-weight:900;margin:0}
 </style>
 <div id="title"><h1>七個人的七年</h1><strong style="position:relative;font-size:17px;margin-top:8px">鳥籠裡的開學日　番外　高中篇</strong><p id="tMsg">載入中…</p>
   <nav><button class="bt r" id="tCont" hidden>繼續</button><button class="bt r" id="tNew" disabled>開始</button><div class="tn" style="grid-template-columns:1fr 1fr"><button class="bt g" id="tLoad" disabled>讀取存檔</button><button class="bt g" id="tSet" disabled>設定</button></div></nav></div>
-<div id="end" hidden><small>高中篇　第一章　完</small><h2>晚了一個月的教室</h2><div id="eB"></div><p style="margin:0 0 14px">第二章還在準備中。這份進度已經保存，之後可以接著玩。</p><div class="rw" style="margin:0"><button class="bt r" id="eH">標題畫面</button><button class="bt g" id="eAg">重新開始</button></div></div>
+<div id="end" hidden><small id="eC"></small><h2 id="eN"></h2><div id="eB"></div><p id="eM" style="margin:0 0 14px"></p><div class="rw" style="margin:0"><button class="bt r" id="eGo"></button><button class="bt g" id="eH">標題畫面</button><button class="bt g" id="eAg">重新開始</button></div></div>
 <div id="fade"></div><div id="inter" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -183,6 +185,7 @@ h1,h2,h3{font-family:var(--sf);font-weight:900;margin:0}
 <script src="js/audio.js"></script>
 <script src="js/sets.js"></script>
 <script src="js/ch1.js"></script>
+<script src="js/ch2.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

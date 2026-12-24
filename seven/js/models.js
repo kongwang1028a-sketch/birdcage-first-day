@@ -402,5 +402,11 @@ for(const i of Object.keys(LOOK))LOOK[i+'_s']={...LOOK[i],noband:1};
 const YK=(i,o)=>LOOK[i+'_y']={...LOOK[i],outer:null,cuff:null,scarf:null,stand:null,bod:null,boots:null,hem:null,skLine:null,noband:1,sleeve:2.72,skLen:.72,leg:SK,legSkin:1,sockY:0,shoe:'#8a5a3a',pose:i==='rin'?'stand':'clasp',...o};
 YK('rin',{top:'#c23046',skirt:'#c23046',skirtD:'#8f2034',collar:'#fff4ec',stripe:'#e8bd72',yukata:{dot:'#ffd9e0',obi:'#2b2f55',cord:'#e8bd72'}});
 YK('mio',{top:'#5f8fd6',skirt:'#5f8fd6',skirtD:'#3f68a8',collar:'#ffffff',stripe:'#d6e8ff',yukata:{dot:'#eaf6ff',obi:'#f3e3b0',cord:'#7a9fe0'}});
+YK('akane',{pose:'head',top:'#f08a3c',skirt:'#f08a3c',skirtD:'#b85c22',collar:'#fff4e4',stripe:'#ffd98a',yukata:{dot:'#ffe9b8',obi:'#c9302f',cord:'#ffd98a'}});
+YK('tsumugi',{pose:'hug',top:'#5f9a6c',skirt:'#5f9a6c',skirtD:'#3c6b48',collar:'#fbf7e8',stripe:'#d8c48a',yukata:{dot:'#e6f2d8',obi:'#b98b56',cord:'#f1e3bd'}});
+YK('reina',{pose:'cross',top:'#7a56b8',skirt:'#7a56b8',skirtD:'#523787',collar:'#fff6fb',stripe:'#e6c15f',yukata:{dot:'#e8d8ff',obi:'#e0b64e',cord:'#fff1c4'}});
+YK('ruri',{pose:'slouch',top:'#f1f4f8',skirt:'#f1f4f8',skirtD:'#b9c8d6',collar:'#2f86a8',stripe:'#54b7cf',yukata:{dot:'#6fc3d8',obi:'#2f86a8',cord:'#ffd84d'}});
+YK('yoruko',{cape:null,pose:'clasp',top:'#3a3158',skirt:'#3a3158',skirtD:'#241d3b',collar:'#efe6f8',stripe:'#b48be0',yukata:{dot:'#b48be0',obi:'#a34a78',cord:'#f0c8dc'}});
+LOOK.chizuru_y={...LOOK.chizuru,outer:null,cuff:null,scarf:null,noband:1,sleeve:2.72,skLen:.72,leg:'#fbe3d4',legSkin:1,sockY:0,shoe:'#8a5a3a',pose:'clasp',top:'#b7a3d6',skirt:'#b7a3d6',skirtD:'#8a76ac',collar:'#fbf7ff',stripe:'#e8dcf4',yukata:{dot:'#f1e8fb',obi:'#6b5488',cord:'#e8dcf4'}};
 return{make,LOOK,EXPR,POSE,build:id=>geoC[id]||(geoC[id]=build(LOOK[id])),geoC}
 })();
