@@ -65,7 +65,7 @@ reina shy: 這、這是向店裡租的。我自己打工的錢。……看什麼
 tsumugi smile: 很適合喔，玲奈同學。
 : 玲奈把扇子打開，擋住了臉。扇子拿反了。
 yoruko think: 人好多喔。……我走慢一點，妳們先去。
-: 她說得很輕鬆。木屐的帶子，勒著她的右腳。
+: 她說得很輕鬆。木屐的帶子，勒著她的左腳。
 - 「我們也走慢一點。」
     rin normal: 七個人，用最慢的那一個人的速度走。
     yoruko surprise: 那會走到天亮喔。
@@ -86,6 +86,7 @@ yoruko think: 人好多喔。……我走慢一點，妳們先去。
     @ +yoruko 2
 
 # e2_pm | 第二天：蘋果糖的歌
+@ dress y
 @ set festival night
 @ who rin yoruko akane mio
 @if yen>=600
@@ -772,7 +773,7 @@ akane: 我每一張都閉著眼睛！！為什麼！！
 reina: 第六十八張刪掉。立刻。
 tsumugi: 我覺得第六十八張很可愛……
 reina: 刪掉！！
-yoruko: 右腳起了一個水泡
+yoruko: 左腳起了一個水泡
 yoruko: 好久沒有因為玩，起水泡了
 mio: 明天，我帶藥過去
 - 「第六十八張，我存了。」
@@ -822,7 +823,7 @@ yoruko: 傘，我只有一把
 yoruko: 很大
 - 「那，借我躲一半。」
     rin: 那，借我躲一半。
-    yoruko: 左半邊。右半邊是我的腳要用的
+    yoruko: 右半邊。左半邊是我的腳要用的
     @ +yoruko 4
 - 「大家的傘合起來，有七把。」
     rin: 大家的傘合起來，有七把。
