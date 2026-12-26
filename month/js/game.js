@@ -29,7 +29,7 @@ const val=n=>{if(n==='day')return S.day;if(n==='out')return peek?1:outN();if(n==
 function test(c){if(!c)return true;const T=c.match(/[()&|!]|>=|<=|==|[<>]|\w+/g);let i=0;const or=()=>{let a=and();while(T[i]==='|'){i++;const b=and();a=a||b}return a},and=()=>{let a=un();while(T[i]==='&'){i++;const b=un();a=a&&b}return a},
   un=()=>{if(T[i]==='!'){i++;return !un()}if(T[i]==='('){i++;const a=or();i++;return a}const l=T[i++],L=/^\d+$/.test(l)?+l:val(l);if(/^([<>]=?|==)$/.test(T[i]||'')){const o=T[i++],r=T[i++],R=/^\d+$/.test(r)?+r:val(r);return o==='>='?L>=R:o==='<='?L<=R:o==='=='?L===R:o==='>'?L>R:L<R}return !!L};return or()}
 
-const outN2=d=>S.f['sneak'+d]&&!S.f['slept'+d]?1:0,fill=q=>q.includes('{')?q.replace('{day}',DAYN[S.day].replace('天','日')).replace('{left}',CNUM(Math.max(1,LASTDAY-S.day))).replace('{n}',CNUM(S.day)).replace('{gate}',DAYN[gateD]):q;let gateD=2;
+const outN2=d=>S.f['sneak'+d]&&!S.f['slept'+d]?1:0,fill=q=>q.includes('{')?q.replace('{day}',DAYN[S.day].replace('天','日')).replace('{left}',CNUM(Math.max(1,(S.f.c3done?LASTDAY:10)-S.day))).replace('{n}',CNUM(S.day)).replace('{gate}',DAYN[gateD]):q;let gateD=2;
 const callRin=w=>(CALL_RIN[w]||[]).find(c=>test(c[0]));
 const tx=(n,w)=>LANG==='ja'&&n.ja?n.ja.replace('{rin}',()=>(callRin(w)||[0,'御堂さん'])[1]):fill(n.t);
 const nm_=id=>t(NAME[id]),noteT=s=>LANG==='ja'&&NOTE_JA[s]||s;
